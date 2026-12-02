@@ -93,7 +93,7 @@ svg.no{opacity:.3}
 
 <div id="diceSel" hidden>
   <h1 style="font-size:34px">🎲 I miei dadi</h1>
-  <div class="sub">Tocca i dadi che hai già trovato. Quelli che non hai ancora li tira il gioco per te sullo schermo!</div>
+  <div class="sub">Tocca i dadi che hai già trovato. Il gioco usa solo quelli: finché non trovi il d20, le prove si fanno con il d10 (e servono numeri più piccoli).</div>
   <div id="dlist"></div>
   <br><button class="btn g" id="bDiceOk" type="button">✔ Fatto</button>
 </div>
@@ -137,7 +137,10 @@ function esc(s){ return String(s); }
 var ME=L('sala-player','Tommy'), KEY='dadi-'+ME, DKEY='dadi-miei-'+ME;
 var DICE=['d4','d6','d8','d10','d12','d20'], DMAX={d4:4,d6:6,d8:8,d10:10,d12:12,d20:20};
 var DCOL={d4:'#e0373f',d6:'#f28c28',d8:'#f2c230',d10:'#3fae4a',d12:'#3f86d4',d20:'#8a4ad0'};
-var OWN=L(DKEY,{d4:1,d6:1,d8:1,d10:1,d12:1,d20:1});
+var OWN=L(DKEY,{d4:1,d6:1,d8:1,d10:1,d12:0,d20:0});
+function HD(){ return OWN.d20?'d20':OWN.d10?'d10':'d20'; }
+function SN(n){ return HD()==='d10'?Math.max(2,Math.ceil(n/2)):n; }
+function EX(list){ var out=[]; list.forEach(function(d){ if(OWN[d]) out.push(d); else if(d==='d12'&&OWN.d8&&OWN.d4){ out.push('d8'); out.push('d4'); } else if(d==='d10'&&OWN.d6&&OWN.d4){ out.push('d6'); out.push('d4'); } else out.push(d); }); return out; }
 var G=null, paused=false, voice=L('dadi-voce',true), REC=L('dadi-rec-'+ME,{wins:0,best:0});
 
 // ---------- disegno dadi ----------
@@ -161,9 +164,9 @@ function shut(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catc
 
 // ---------- eroi ----------
 var HEROES={
-  cav:{n:'Cavaliere',e:'🛡️',hp:24,dmg:['d8'],arma:'la spada',info:'Forte e resistente. Colpisce con la spada: d8.'},
-  maga:{n:'Maga',e:'✨',hp:18,dmg:['d6','d4'],arma:'la magia',info:'Lancia palle di fuoco: d6 + d4. Tante somme da fare!'},
-  arc:{n:'Arciere',e:'🎯',hp:20,dmg:['d10'],arma:'l\'arco',info:'Agile e veloce. Scocca frecce: d10.'}};
+  cav:{n:'Cavaliere',e:'🛡️',hp:24,dmg:['d8'],arma:'la spada',info:'Forte e resistente. Colpisce con la spada.'},
+  maga:{n:'Maga',e:'✨',hp:18,dmg:['d6','d4'],arma:'la magia',info:'Lancia palle di fuoco. Tante somme da fare!'},
+  arc:{n:'Arciere',e:'🎯',hp:20,dmg:['d10'],arma:'l\'arco',info:'Agile e veloce. Scocca frecce.'}};
 
 // ---------- capitoli ----------
 var CH=[
@@ -173,33 +176,33 @@ var CH=[
   {t:'say',art:'🌲🐺🌲',txt:'Entri nel Bosco dei Sussurri. Un grosso lupo grigio ti si avvicina... ma è amichevole! «Mi chiamo Grigio. Ti farò da guida.»'},
   {t:'check',art:'🌊🌊🌊',dice:'d20',need:7,txt:'Un ruscello impetuoso ti sbarra la strada. Devi saltarlo!',ok:'Hop! Con un grande salto arrivi dall\'altra parte.',ko:'Splash! Cadi nell\'acqua gelida, ma Grigio ti tira fuori.',koDmg:2},
   {t:'fight',foe:{n:'Goblin dispettoso',e:'👺',hp:8,ac:8,str:9,dmg:['d4'],gold:5}},
-  {t:'gold',art:'💰🌲',dice:['d6','d4'],txt:'Il goblin scappa e lascia cadere un sacchetto! Tira il <b>d6</b> e il <b>d4</b> insieme: sono le monete che trovi.'},
+  {t:'gold',art:'💰🌲',dice:['d6','d4'],txt:'Il goblin scappa e lascia cadere un sacchetto! Sono le monete che trovi!'},
   {t:'say',art:'🐺💤🌙',txt:'Si fa sera. Tu e Grigio vi riposate sotto un grande albero. Domani si parte verso il Ponte del Troll!',heal:1}]},
  {n:'Il Ponte del Troll',e:'🌉',bg:'#6a8ab0,#2a3a5a',info:'Un troll fa la guardia',steps:[
   {t:'say',art:'🌉👹',txt:'Arrivate a un vecchio ponte di pietra. Sopra c\'è un troll enorme: «Nessuno passa senza rispondere al mio indovinello!»'},
   {t:'riddle',art:'👹❓',q:'«Ho 4 zampe al mattino... no, aspetta! Ho 3 sacchi con 2 mele ciascuno. Quante mele ho?»',opts:['6','5','32'],ok:'6',okTxt:'«Grrr... giusto! 3 per 2 fa 6.» Il troll è stupito.',koTxt:'«Ah-ah! Sbagliato! Erano 6: 2 + 2 + 2!»'},
   {t:'choice',art:'👹💰',txt:'Il troll si gratta la testa: «Va bene, ma per passare devi pagare 10 monete... oppure battermi!»',opts:[{l:'💰 Pago 10 monete',gold:10,steps:[{t:'say',art:'👹😊',txt:'Il troll conta le monete, contento. «Prego, passa pure!»'}]},{l:'⚔️ Combatto!',steps:[{t:'fight',foe:{n:'Troll del ponte',e:'👹',hp:14,ac:9,str:10,dmg:['d6'],gold:12}}]}]},
   {t:'check',art:'🌉💨',dice:'d20',need:9,txt:'Il ponte è vecchio e traballa nel vento! Tira il dado per restare in equilibrio.',ok:'Passo dopo passo, arrivi dall\'altra parte senza cadere.',ko:'Scivoli e ti aggrappi alla corda. Che spavento!',koDmg:3},
-  {t:'gold',art:'💎🌉',dice:['d8','d4'],txt:'Sotto il ponte brilla qualcosa: sono gemme! Tira il <b>d8</b> e il <b>d4</b>: tante monete valgono.'}]},
+  {t:'gold',art:'💎🌉',dice:['d8','d4'],txt:'Sotto il ponte brilla qualcosa: sono gemme! Quante monete valgono?'}]},
  {n:'La Caverna dei Fantasmi',e:'👻',bg:'#3a3050,#0d0a18',info:'Buia buia...',steps:[
   {t:'say',art:'🕳️👀',txt:'Davanti a voi c\'è una caverna buiissima. Grigio ha un po\' paura: «Ci vuole una torcia!»'},
   {t:'check',art:'🔦',dice:'d20',need:8,txt:'Prova ad accendere la torcia con la pietra focaia!',ok:'Fiuuu! La torcia si accende e illumina la caverna.',ko:'Ahia, ti sei pizzicato le dita! Alla fine però la torcia si accende.',koDmg:1},
   {t:'fight',foe:{n:'Fantasma burlone',e:'👻',hp:10,ac:9,str:10,dmg:['d4'],gold:8}},
   {t:'check',art:'🕷️🕸️',dice:'d20',need:10,txt:'Una grossa ragnatela blocca il passaggio. Prova a tagliarla con un colpo preciso!',ok:'Zac! La ragnatela si apre.',ko:'Ti ci appiccichi dentro! Grigio la rosicchia per liberarti.',koDmg:2},
-  {t:'gold',art:'💎💎💎',dice:['d12','d6','d4'],txt:'In fondo alla caverna c\'è un forziere pieno di cristalli! Tira insieme il <b>d12</b>, il <b>d6</b> e il <b>d4</b>.'},
-  {t:'heal',art:'⛲',dice:['d8'],txt:'Trovi una fontanella magica: l\'acqua fa guarire! Tira il <b>d8</b>: sono i cuori che recuperi.'}]},
+  {t:'gold',art:'💎💎💎',dice:['d12','d6','d4'],txt:'In fondo alla caverna c\'è un forziere pieno di cristalli! Contiamo quante monete valgono!'},
+  {t:'heal',art:'⛲',dice:['d8'],txt:'Trovi una fontanella magica: l\'acqua fa guarire! Quanti cuori recuperi?'}]},
  {n:'La Palude della Strega',e:'🐸',bg:'#5a7a4a,#1d2a1a',info:'Una strega... gentile?',steps:[
   {t:'say',art:'🌫️🐸🌫️',txt:'La strada attraversa una palude piena di nebbia. Gracidano le rane, e in mezzo c\'è una casetta storta.'},
   {t:'say',art:'👵🏚️',txt:'Esce una vecchina: «Sono Nonna Ortica, la strega buona. Vuoi comprare qualcosa per sconfiggere il drago?»'},
   {t:'shop'},
   {t:'fight',foe:{n:'Rana gigante',e:'🐸',hp:16,ac:9,str:11,dmg:['d6'],gold:12}},
   {t:'check',art:'🌫️👣',dice:'d20',need:10,txt:'La nebbia è fittissima! Grigio annusa la strada: tira il dado per seguirlo senza perderti.',ok:'Bravo! Uscite dalla palude e vedete la Torre del Drago!',ko:'Giri in tondo per un\'ora... e finisci con i piedi nel fango!',koDmg:2},
-  {t:'heal',art:'🍄',dice:['d6','d4'],txt:'Nonna Ortica ti regala dei funghi magici. Tira il <b>d6</b> e il <b>d4</b>: sono i cuori che recuperi.'}]},
+  {t:'heal',art:'🍄',dice:['d6','d4'],txt:'Nonna Ortica ti regala dei funghi magici. Quanti cuori recuperi?'}]},
  {n:'La Torre del Drago',e:'🐉',bg:'#8a3a2a,#2a0d0a',info:'La sfida finale!',steps:[
   {t:'say',art:'🗼🔥',txt:'Eccola: la Torre del Drago, nera e altissima. Dal tetto esce fumo. Grigio ulula per farti coraggio!'},
   {t:'check',art:'🗼💪',dice:'d20',need:10,txt:'La porta è chiusa. Devi arrampicarti fino alla finestra!',ok:'Su, su, su... ce l\'hai fatta, sei dentro!',ko:'Scivoli giù due volte, ma alla terza ci riesci.',koDmg:3},
   {t:'fight',foe:{n:'Cavaliere scheletro',e:'💀',hp:16,ac:10,str:11,dmg:['d8'],gold:15}},
-  {t:'heal',art:'❤️',dice:['d10'],txt:'Prima dell\'ultima stanza bevi un sorso dalla borraccia. Tira il <b>d10</b>: sono i cuori che recuperi.'},
+  {t:'heal',art:'❤️',dice:['d10'],txt:'Prima dell\'ultima stanza bevi un sorso dalla borraccia. Quanti cuori recuperi?'},
   {t:'say',art:'🐉👑',txt:'Nella stanza più alta, sopra un mucchio d\'oro, dorme il drago Fumobrace con la Corona di Luce! Apre un occhio... «CHI OSA DISTURBARMI?»'},
   {t:'fight',foe:{n:'Drago Fumobrace',e:'🐉',hp:30,ac:11,str:12,dmg:['d10'],fire:['d12','d4'],gold:40,boss:1}},
   {t:'say',art:'👑✨',txt:'Il drago, sconfitto, scappa volando dalla finestra: «Va bene, va bene, non lo faccio più!» Prendi la <b>Corona di Luce</b>!'},
@@ -211,9 +214,24 @@ function hpStat(){ if(!G) return; $('stat').innerHTML=HEROES[G.cls].e+' '+esc(G.
 
 // ---------- schermate ----------
 function show(id){ ['menu','map','game','heroSel','diceSel'].forEach(function(s){ $(s).hidden=(s!==id); }); $('hud').hidden=!(id==='game'||id==='map'); if(id==='map'){ $('bVoice').hidden=true; } else $('bVoice').hidden=false; }
-function toMenu(){ shut(); save(); paused=false; $('pauseOv').hidden=true; show('menu'); menuInfo(); }
-function menuInfo(){ G=L(KEY,null); $('bCont').hidden=!G; var h=''; DICE.forEach(function(d){ h+=dieSVG(d,null,58,OWN[d]?'':'no'); }); $('menuDice').innerHTML=h; $('rec').textContent=REC.wins?('Avventure completate: '+REC.wins+' · record stelle: '+REC.best+' ⭐'):''; }
-function heroSel(){ var h=''; for(var k in HEROES){ var H=HEROES[k], dd=''; H.dmg.forEach(function(d){ dd+=dieSVG(d,null,40); }); h+='<div class="hero parch" data-k="'+k+'"><div class="em">'+H.e+'</div><b>'+H.n+'</b><span>❤️ '+H.hp+' cuori</span><div style="margin:6px 0">'+dd+'</div><span>'+H.info+'</span></div>'; }
+function toMenu(){ shut(); save(); paused=false; $('pauseOv').hidden=true; show('menu'); menuInfo(true); }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+var DUSE={d12:'Il d12 ha 12 facce a forma di pentagono: lo userai per i tesori e per il soffio di fuoco del drago!',d20:'Il d20 è il re dei dadi! D\'ora in poi le prove e i colpi si fanno con lui: per vincere servono numeri più grandi.',d10:'Il d10 arriva fino a 10 (lo 0 vale 10)!',d8:'Il d8 sembra un diamante: arriva fino a 8.',d6:'Il d6 è il cubo, arriva fino a 6.',d4:'Il d4 è la piramide: leggi il numero in alto.'};
+function dailyAsk(force){ var miss=DICE.filter(function(d){ return !OWN[d]; }); if(!miss.length) return; if(!force&&L('dadi-ask-'+ME,'')===today()) return;
+  var sel={}, o=document.createElement('div'); o.className='ov'; o.id='askOv'; document.body.appendChild(o);
+  function draw(){ var h='<div class="box parch"><div style="font-size:54px">🎁</div><h2>Quale altro dado hai trovato oggi?</h2><p style="font-size:17px">Tocca il dado nuovo che hai trovato nel calendario.</p><div>';
+    miss.forEach(function(d){ h+='<div class="dsel parch'+(sel[d]?'':' no')+'" data-d="'+d+'" style="'+(sel[d]?'background:#fff3b0;opacity:1':'opacity:.8')+'">'+dieSVG(d,null,84)+'<div style="font-size:20px;font-weight:700">'+d+'</div><div style="font-size:14px">'+(sel[d]?'✔ Trovato!':'tocca qui')+'</div></div>'; });
+    o.innerHTML=h+'</div><div style="margin-top:10px"></div></div>'; var bx=o.querySelector('.box > div:last-child');
+    [].forEach.call(o.querySelectorAll('.dsel'),function(el){ tap(el,function(){ ac(); var d=el.getAttribute('data-d'); sel[d]=!sel[d]; tone(sel[d]?880:440,.12,'triangle',.06); draw(); }); });
+    var any=false; for(var k in sel) if(sel[k]) any=true;
+    var b1=document.createElement('button'); b1.type='button'; b1.className='btn g'+(any?'':' off'); b1.textContent='✔ Ho trovato questo!'; tap(b1,function(){ if(!any) return; var got=[]; for(var k in sel) if(sel[k]){ OWN[k]=1; got.push(k); } S(DKEY,OWN); S('dadi-ask-'+ME,today()); jingle([523,659,784,1047,1319]); 
+      var h2='<div class="box parch"><div style="font-size:54px">🎉</div><h2>Nuovo dado!</h2><div>'; got.forEach(function(d){ h2+=dieSVG(d,null,100)+'<p style="font-size:18px">'+DUSE[d]+'</p>'; }); o.innerHTML=h2+'</div></div>';
+      var b3=document.createElement('button'); b3.type='button'; b3.className='btn g'; b3.textContent='Evviva! ▶'; tap(b3,function(){ o.parentNode.removeChild(o); menuInfo(true); }); o.querySelector('.box').appendChild(b3); speak('Nuovo dado! '+got.join(' e ')); });
+    var b2=document.createElement('button'); b2.type='button'; b2.className='btn w'; b2.textContent='Oggi nessun dado'; tap(b2,function(){ S('dadi-ask-'+ME,today()); o.parentNode.removeChild(o); });
+    bx.appendChild(b1); bx.appendChild(b2); }
+  draw(); }
+function menuInfo(noAsk){ G=L(KEY,null); $('bCont').hidden=!G; var h=''; DICE.forEach(function(d){ h+=dieSVG(d,null,58,OWN[d]?'':'no'); }); $('menuDice').innerHTML=h; $('rec').textContent=REC.wins?('Avventure completate: '+REC.wins+' · record stelle: '+REC.best+' ⭐'):''; if(!noAsk) dailyAsk(); }
+function heroSel(){ var h=''; for(var k in HEROES){ var H=HEROES[k], dd=''; EX(H.dmg).forEach(function(d){ dd+=dieSVG(d,null,40); }); h+='<div class="hero parch" data-k="'+k+'"><div class="em">'+H.e+'</div><b>'+H.n+'</b><span>❤️ '+H.hp+' cuori</span><div style="margin:6px 0">'+dd+'</div><span>'+H.info+'</span></div>'; }
   $('heroes').innerHTML=h; [].forEach.call(document.querySelectorAll('.hero'),function(el){ tap(el,function(){ newGame(el.getAttribute('data-k')); }); }); show('heroSel'); }
 function newGame(cls){ var H=HEROES[cls]; G={cls:cls,name:ME,hp:H.hp,max:H.hp,gold:0,stars:0,pot:0,shield:0,amu:0,ch:0,done:[],q:null,fight:null}; save();
   pact(); }
@@ -234,19 +252,19 @@ function next(resume){ hpStat(); save(); if(!G.q||!G.q.length){ chDone(); return
   if(s.t==='say'){ art(s.art); say(s.txt); ctrl(''); if(s.heal){ G.hp=G.max; hpStat(); $('txt').innerHTML+='<div style="color:#2e7a2e;font-size:18px">❤️ Ti sei riposato: cuori tutti pieni!</div>'; } btn('Avanti ▶','',adv); }
   else if(s.t==='check') doCheck(s);
   else if(s.t==='fight') doFight(s,resume);
-  else if(s.t==='gold'){ art(s.art); say(s.txt); ctrl(''); rollDice(s.dice,function(v,tot){ G.gold+=tot; jingle([660,880,1047]); say('Evviva! Hai trovato <b>'+tot+' monete</b> d\'oro! 💰'); ctrl(''); btn('Avanti ▶','',adv); }); }
-  else if(s.t==='heal'){ art(s.art); say(s.txt); ctrl(''); rollDice(s.dice,function(v,tot){ var before=G.hp; G.hp=Math.min(G.max,G.hp+tot); jingle([523,659,784]); say('Ti senti meglio! Recuperi <b>'+tot+' cuori</b>.'+(G.hp===G.max&&before+tot>G.max?' Ora sei al massimo!':'')+' ❤️ '+G.hp+'/'+G.max); hpStat(); ctrl(''); btn('Avanti ▶','',adv); }); }
+  else if(s.t==='gold'){ art(s.art); say(s.txt+' Tira '+dlist(EX(s.dice))+'.'); ctrl(''); rollDice(EX(s.dice),function(v,tot){ G.gold+=tot; jingle([660,880,1047]); say('Evviva! Hai trovato <b>'+tot+' monete</b> d\'oro! 💰'); ctrl(''); btn('Avanti ▶','',adv); }); }
+  else if(s.t==='heal'){ art(s.art); say(s.txt+' Tira '+dlist(EX(s.dice))+'.'); ctrl(''); rollDice(EX(s.dice),function(v,tot){ var before=G.hp; G.hp=Math.min(G.max,G.hp+tot); jingle([523,659,784]); say('Ti senti meglio! Recuperi <b>'+tot+' cuori</b>.'+(G.hp===G.max&&before+tot>G.max?' Ora sei al massimo!':'')+' ❤️ '+G.hp+'/'+G.max); hpStat(); ctrl(''); btn('Avanti ▶','',adv); }); }
   else if(s.t==='riddle'){ art(s.art); say(s.q); ctrl(''); s.opts.slice().sort(function(){ return Math.random()-.5; }).forEach(function(o){ btn(o,'w',function(){ var ok=o===s.ok; if(ok){ G.stars++; jingle([660,880]); } else tone(200,.3,'sawtooth',.05); say((ok?'⭐ ':'')+(ok?s.okTxt:s.koTxt)); ctrl(''); btn('Avanti ▶','',adv); }); }); }
   else if(s.t==='choice'){ art(s.art); say(s.txt); ctrl(''); s.opts.forEach(function(o){ var b=btn(o.l,'w',function(){ if(o.gold){ if(G.gold<o.gold) return; G.gold-=o.gold; } G.q.shift(); G.q=JSON.parse(JSON.stringify(o.steps)).concat(G.q); next(); }); if(o.gold&&G.gold<o.gold){ b.className+=' off'; b.innerHTML+='<br><small style="font-size:14px">(hai solo '+G.gold+' monete)</small>'; } }); }
   else if(s.t==='shop') doShop();
   else if(s.t==='end') doEnd(); }
 function adv(){ G.q.shift(); G.fight=null; next(); }
 
-function doCheck(s){ art(s.art); say(s.txt+' Tira il <b>'+s.dice+'</b>: ti serve <b>almeno '+s.need+'</b>.'); ctrl('');
-  rollDice([s.dice],function(v){ var n=v[0], ok=n>=s.need, h;
+function doCheck(s0){ var hd=HD(), s={need:SN(s0.need),ok:s0.ok,ko:s0.ko,koDmg:s0.koDmg}; art(s0.art); say(s0.txt+' Tira il <b>'+hd+'</b>: ti serve <b>almeno '+s.need+'</b>.'); ctrl('');
+  rollDice([hd],function(v){ var n=v[0], ok=n>=s.need, h;
     if(ok){ jingle([523,659,784]); h='<div class="eq">'+n+' ≥ '+s.need+' ✅</div><b>'+n+'</b> è '+(n===s.need?'proprio uguale a':'più grande di')+' '+s.need+': ce l\'hai fatta!<br>'+s.ok; }
     else { tone(196,.35,'sawtooth',.05); G.hp=Math.max(1,G.hp-(s.koDmg||0)); h='<div class="eq">'+n+' &lt; '+s.need+' ❌</div><b>'+n+'</b> è più piccolo di '+s.need+'...<br>'+s.ko+(s.koDmg?' <span style="color:#c0392b">(−'+s.koDmg+' ❤️)</span>':''); }
-    if(n===20){ G.stars++; h+='<div style="color:#8a4ad0">🌟 Hai fatto 20: il numero più alto! +1 ⭐</div>'; }
+    if(n===DMAX[hd]){ G.stars++; h+='<div style="color:#8a4ad0">🌟 Hai fatto '+n+': il numero più alto del '+hd+'! +1 ⭐</div>'; }
     say(h); hpStat(); ctrl(''); btn('Avanti ▶','',adv); }); }
 
 // ---------- combattimento ----------
@@ -254,25 +272,25 @@ function foeArt(f,cls){ var F=G.fight; $('art').innerHTML='<div id="foe"><span i
 function doFight(s,resume){ var f=s.foe; if(!G.fight||!resume) G.fight={hp:f.hp,turn:0}; foeArt(f);
   if(G.fight.turn===0){ say('Attenzione! Arriva un <b>'+f.n+'</b>! '+f.e+' Preparati a combattere!'); ctrl(''); btn('⚔️ Combatti!','r',function(){ G.fight.turn=1; myTurn(f); }); }
   else myTurn(f); }
-function myTurn(f){ save(); hpStat(); foeArt(f); var H=HEROES[G.cls];
-  say('Tocca a te! Attacca con '+H.arma+'. Tira il <b>d20</b>: per colpire ti serve <b>almeno '+f.ac+'</b>.'); ctrl('');
-  rollDice(['d20'],function(v){ var n=v[0];
+function myTurn(f){ save(); hpStat(); foeArt(f); var H=HEROES[G.cls], hd=HD(), ac=SN(f.ac);
+  say('Tocca a te! Attacca con '+H.arma+'. Tira il <b>'+hd+'</b>: per colpire ti serve <b>almeno '+ac+'</b>.'); ctrl('');
+  rollDice([hd],function(v){ var n=v[0];
     if(n===1){ tone(180,.4,'sawtooth',.05); say('<div class="eq">1 😅</div>Oops! Hai fatto 1: inciampi in un sasso e manchi il colpo. Capita anche ai grandi eroi!'); ctrl(''); btn('Avanti ▶','',function(){ foeTurn(f); }); return; }
-    if(n<f.ac){ tone(220,.3,'square',.04); say('<div class="eq">'+n+' &lt; '+f.ac+' ❌</div>'+n+' è più piccolo di '+f.ac+': il '+f.n+' schiva il colpo!'); ctrl(''); btn('Avanti ▶','',function(){ foeTurn(f); }); return; }
-    var crit=n===20, dice=H.dmg.slice(); if(G.amu) dice.push('d4');
-    jingle([659,880]); say('<div class="eq">'+n+' ≥ '+f.ac+' ✅</div>'+(crit?'🌟 <b>COLPO CRITICO!</b> Hai fatto 20: il danno vale il doppio! ':'Colpito! ')+'Ora tira '+dlist(dice)+' per vedere quanto è forte il colpo.'); ctrl('');
+    if(n<ac){ tone(220,.3,'square',.04); say('<div class="eq">'+n+' &lt; '+ac+' ❌</div>'+n+' è più piccolo di '+ac+': il '+f.n+' schiva il colpo!'); ctrl(''); btn('Avanti ▶','',function(){ foeTurn(f); }); return; }
+    var crit=n===DMAX[hd], dice=EX(H.dmg); if(G.amu) dice.push('d4');
+    jingle([659,880]); say('<div class="eq">'+n+' ≥ '+ac+' ✅</div>'+(crit?'🌟 <b>COLPO CRITICO!</b> Hai fatto '+n+', il numero più alto: il danno vale il doppio! ':'Colpito! ')+'Ora tira '+dlist(dice)+' per vedere quanto è forte il colpo.'); ctrl('');
     rollDice(dice,function(vv,tot){ if(crit){ doubleQ(tot,function(t2){ hit(f,t2); }); } else hit(f,tot); }); });
-  if(G.pot&&G.hp<G.max){ btn('❤ Bevi una pozione ('+G.pot+')','g',function(){ G.pot--; say('Glu glu! Tira il <b>d8</b>: sono i cuori che recuperi.'); ctrl(''); rollDice(['d8'],function(v,tot){ G.hp=Math.min(G.max,G.hp+tot); jingle([523,659,784]); say('Recuperi <b>'+tot+' cuori</b>! ❤️ '+G.hp+'/'+G.max); hpStat(); ctrl(''); btn('Ora attacca! ▶','',function(){ myTurn(f); }); }); }); }
+  if(G.pot&&G.hp<G.max){ btn('❤ Bevi una pozione ('+G.pot+')','g',function(){ G.pot--; say('Glu glu! Tira '+dlist(EX(['d8']))+': sono i cuori che recuperi.'); ctrl(''); rollDice(EX(['d8']),function(v,tot){ G.hp=Math.min(G.max,G.hp+tot); jingle([523,659,784]); say('Recuperi <b>'+tot+' cuori</b>! ❤️ '+G.hp+'/'+G.max); hpStat(); ctrl(''); btn('Ora attacca! ▶','',function(){ myTurn(f); }); }); }); }
   }
 function dlist(d){ return d.map(function(x){ return '<b>'+x+'</b>'; }).join(d.length>2?', ':' e ').replace(/, ([^,]*)$/,' e $1'); }
 function hit(f,dmg){ G.fight.hp-=dmg; foeArt(f,'shake'); tone(140,.25,'square',.08); setTimeout(function(){ tone(110,.3,'square',.06); },120);
   if(G.fight.hp<=0){ foeArt(f,'dead'); G.gold+=f.gold; G.stars++; jingle([523,659,784,1047]); say('💥 '+dmg+' danni! Il <b>'+f.n+'</b> è sconfitto! Vinci <b>'+f.gold+' monete</b> e una ⭐.'); ctrl(''); btn('Avanti ▶','',adv); save(); return; }
   say('💥 Fai <b>'+dmg+' danni</b> al '+f.n+'! Gli restano '+G.fight.hp+' cuori.'); ctrl(''); btn('Avanti ▶','',function(){ foeTurn(f); }); save(); }
-function foeTurn(f){ G.fight.turn++; var fire=f.fire&&G.fight.turn%3===0, need=f.str-(G.shield?2:0);
-  foeArt(f,'shake'); say((fire?'🔥 Il drago prende fiato... <b>SOFFIO DI FUOCO!</b> ':'Ora attacca il <b>'+f.n+'</b>! ')+'Tira il <b>d20</b> per schivare: ti serve <b>almeno '+need+'</b>'+(G.shield?' (lo scudo ti aiuta: −2)':'')+'.'); ctrl('');
-  rollDice(['d20'],function(v){ var n=v[0];
+function foeTurn(f){ G.fight.turn++; var fire=f.fire&&G.fight.turn%3===0, hd=HD(), sb=G.shield?(hd==='d10'?1:2):0, need=SN(f.str)-sb;
+  foeArt(f,'shake'); say((fire?'🔥 Il drago prende fiato... <b>SOFFIO DI FUOCO!</b> ':'Ora attacca il <b>'+f.n+'</b>! ')+'Tira il <b>'+hd+'</b> per schivare: ti serve <b>almeno '+need+'</b>'+(G.shield?' (lo scudo ti aiuta: −'+sb+')':'')+'.'); ctrl('');
+  rollDice([hd],function(v){ var n=v[0];
     if(n>=need){ jingle([784,988]); say('<div class="eq">'+n+' ≥ '+need+' ✅</div>Che riflessi! Schivi l\'attacco.'); ctrl(''); btn('Avanti ▶','',function(){ myTurn(f); }); return; }
-    var dd=fire?f.fire:f.dmg; say('<div class="eq">'+n+' &lt; '+need+' ❌</div>Ahi, ti prende! Tira '+dlist(dd)+' per il '+f.n+': sono i cuori che perdi.'); ctrl('');
+    var dd=EX(fire?f.fire:f.dmg); say('<div class="eq">'+n+' &lt; '+need+' ❌</div>Ahi, ti prende! Tira '+dlist(dd)+' per il '+f.n+': sono i cuori che perdi.'); ctrl('');
     rollDice(dd,function(vv,tot){ G.hp-=tot; hpStat(); tone(160,.35,'sawtooth',.06);
       if(G.hp<=0){ G.hp=0; faint(f); return; }
       say('Perdi <b>'+tot+' cuori</b>. Ti restano ❤️ '+G.hp+'. Forza, non mollare!'); ctrl(''); btn('Avanti ▶','',function(){ myTurn(f); }); save(); }); }); }
@@ -299,7 +317,7 @@ function doEnd(){ art('🏰👑🎉'); setBg('#f2c230,#e07a2a'); jingle([523,659
 function rollDice(dice,cb){ var vals=[], i=0;
   function row(){ var h='<div style="margin:2px 0 6px">'; dice.forEach(function(d,j){ h+='<span class="rolled">'+dieSVG(d,j<vals.length?vals[j]:(j===i?'?':null),j===i?66:48)+'</span>'; }); return h+'</div>'; }
   function ask(){ ctrl(''); var d=dice[i], wrap=document.createElement('div');
-    wrap.innerHTML=row()+'<div style="font-size:19px;margin:4px">'+(dice.length>1?'Dado '+(i+1)+' di '+dice.length+': ':'')+'quanto ha fatto il <b>'+d+'</b>?'+(d==='d10'?' <small>(lo 0 vale 10)</small>':'')+'</div>';
+    wrap.innerHTML=row()+'<div style="font-size:19px;margin:4px">'+(dice.length>1?'Dado '+(i+1)+' di '+dice.length+': ':'')+'quanto ha fatto il <b>'+d+'</b>?'+(d==='d10'?' <small>(lo 0 vale 10)</small>':'')+(dice.slice(0,i).indexOf(d)>=0?' <small>(tiralo un\'altra volta!)</small>':'')+'</div>';
     $('ctrl').appendChild(wrap);
     if(OWN[d]) numPad(1,DMAX[d],d==='d10',function(n){ vals.push(n); i++; tone(500+i*80,.1,'triangle',.06); if(i<dice.length) ask(); else done(); });
     else { var nb=document.createElement('div'); nb.innerHTML='<div style="font-size:16px;margin:4px">Non hai ancora il '+d+'? Lo tiro io!</div>'; $('ctrl').appendChild(nb); btn('🎲 Tira il '+d,'p',function(){ virt(d,function(n){ vals.push(n); i++; if(i<dice.length) ask(); else done(); }); }); } }
@@ -332,7 +350,7 @@ function diceSel(){ var h=''; DICE.forEach(function(d){ h+='<div class="dsel par
 tap($('bNew'),function(){ ac(); heroSel(); });
 tap($('bCont'),function(){ ac(); G=L(KEY,null); if(!G) return; if(G.q&&G.q.length){ show('game'); setBg(CH[G.ch].bg); next(true); } else openMap(); });
 tap($('bHeroBack'),toMenu);
-tap($('bMyDice'),diceSel); tap($('bDiceOk'),toMenu);
+tap($('bMyDice'),diceSel); tap($('bDiceOk'),function(){ show('menu'); menuInfo(true); });
 tap($('bHow'),function(){ $('howOv').querySelector('h2').textContent='Come si gioca'; $('bHowOk').textContent='Ho capito!'; $('howOv').hidden=false; });
 tap($('bHowOk'),function(){ $('howOv').hidden=true; shut(); if(G&&$('heroSel').hidden===false){ openMap(); } });
 tap($('bBack'),function(){ if($('game').hidden) toMenu(); else { shut(); save(); openMap(); } });
