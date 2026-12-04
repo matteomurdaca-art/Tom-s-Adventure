@@ -87,7 +87,7 @@ svg.no{opacity:.3}
   <div class="diceRow" id="menuDice"></div>
   <button class="btn" id="bCont" type="button" hidden>▶ Continua l'avventura</button><br>
   <button class="btn g" id="bNew" type="button">✨ Nuova avventura</button><br>
-  <button class="btn w s" id="bMyDice" type="button">🎲 I miei dadi</button>
+  <button class="btn p s" id="bFound" type="button" hidden>🎁 Ho trovato un dado nuovo!</button><br><button class="btn w s" id="bMyDice" type="button">🎲 I miei dadi</button>
   <button class="btn w s" id="bHow" type="button">❓ Come si gioca</button>
   <div id="rec" style="margin-top:14px;font-size:16px;color:#e8e0ff"></div>
   <a class="btn w s" href="index.html" style="text-decoration:none;margin-top:18px">◀ Torna alla Sala</a>
@@ -144,9 +144,10 @@ function S(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 function R(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
 function esc(s){ return String(s); }
 var ME=L('sala-player','Tommy'), KEY='dadi-'+ME, DKEY='dadi-miei-'+ME;
-var DICE=['d4','d6','d8','d10','d12','d20'], DMAX={d4:4,d6:6,d8:8,d10:10,d12:12,d20:20};
-var DCOL={d4:'#e0373f',d6:'#f28c28',d8:'#f2c230',d10:'#3fae4a',d12:'#3f86d4',d20:'#8a4ad0'};
-var OWN=L(DKEY,{d4:1,d6:1,d8:1,d10:1,d12:0,d20:0});
+var DICE=['d4','d6','d8','d10','d00','d12','d20'], DMAX={d4:4,d6:6,d8:8,d10:10,d00:90,d12:12,d20:20};
+function DN(d){ return d==='d00'?'d10 delle decine':d; }
+var DCOL={d4:'#e0373f',d6:'#f28c28',d8:'#f2c230',d10:'#3fae4a',d00:'#1a9a9a',d12:'#3f86d4',d20:'#8a4ad0'};
+var OWN=L(DKEY,{d4:1,d6:1,d8:1,d10:1,d00:0,d12:0,d20:0});
 function HD(){ return OWN.d20?'d20':OWN.d10?'d10':'d20'; }
 function SN(n){ return HD()==='d10'?Math.max(2,Math.ceil(n/2)):n; }
 function EX(list){ var out=[]; list.forEach(function(d){ if(OWN[d]) out.push(d); else if(d==='d12'&&OWN.d8&&OWN.d4){ out.push('d8'); out.push('d4'); } else if(d==='d10'&&OWN.d6&&OWN.d4){ out.push('d6'); out.push('d4'); } else out.push(d); }); return out; }
@@ -158,10 +159,10 @@ function dieSVG(d,num,sz,cls){ var c=DCOL[d], sh='', ty=58, fs=34;
   if(d==='d4'){ sh='<polygon points="50,6 95,90 5,90" fill="'+c+'" stroke="#2a1d0e" stroke-width="5" stroke-linejoin="round"/>'; ty=72; fs=30; }
   else if(d==='d6') sh='<rect x="10" y="10" width="80" height="80" rx="14" fill="'+c+'" stroke="#2a1d0e" stroke-width="5"/>';
   else if(d==='d8') sh='<polygon points="50,4 94,50 50,96 6,50" fill="'+c+'" stroke="#2a1d0e" stroke-width="5" stroke-linejoin="round"/><polyline points="6,50 94,50" stroke="rgba(0,0,0,.2)" stroke-width="3" fill="none"/>';
-  else if(d==='d10') sh='<polygon points="50,4 94,42 50,96 6,42" fill="'+c+'" stroke="#2a1d0e" stroke-width="5" stroke-linejoin="round"/><polyline points="6,42 50,58 94,42" stroke="rgba(0,0,0,.2)" stroke-width="3" fill="none"/>';
+  else if(d==='d10'||d==='d00') sh='<polygon points="50,4 94,42 50,96 6,42" fill="'+c+'" stroke="#2a1d0e" stroke-width="5" stroke-linejoin="round"/><polyline points="6,42 50,58 94,42" stroke="rgba(0,0,0,.2)" stroke-width="3" fill="none"/>';
   else if(d==='d12') sh='<polygon points="'+poly(5,46,50,53,-Math.PI/2)+'" fill="'+c+'" stroke="#2a1d0e" stroke-width="5" stroke-linejoin="round"/><polygon points="'+poly(5,24,50,53,Math.PI/2)+'" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3"/>';
   else { sh='<polygon points="'+poly(6,47,50,50,-Math.PI/2)+'" fill="'+c+'" stroke="#2a1d0e" stroke-width="5" stroke-linejoin="round"/><polygon points="50,22 76,66 24,66" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3"/>'; ty=60; fs=30; }
-  var t=num==null?d:num; if(num==null) fs=d==='d4'?22:26;
+  var t=num==null?(d==='d00'?'00':d):(d==='d00'&&num===0?'00':num); if(num==null) fs=d==='d4'?22:26; if(d==='d00'&&num!=null) fs=30;
   return '<svg class="'+(cls||'')+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100">'+sh+'<text x="50" y="'+ty+'" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="'+fs+'" fill="#fff" stroke="#2a1d0e" stroke-width="1.5">'+t+'</text></svg>'; }
 
 // ---------- audio e voce ----------
@@ -173,7 +174,7 @@ var VV=null; function voices(){ if(VV) return VV; var all=[]; try{ all=speechSyn
   var f=it.filter(function(v){ return /alice|federica|elsa|paola|emma|silvia|carla|female|donna/i.test(v.name); })[0], m=it.filter(function(v){ return /luca|cosimo|diego|giorgio|paolo|male|uomo/i.test(v.name)&&!/female/i.test(v.name); })[0];
   VV={f:f||it[0],m:m||it[0]}; return VV; }
 try{ if(window.speechSynthesis&&speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged',function(){ VV=null; }); }catch(e){}
-function clean(t){ return String(t).replace(/<[^>]+>/g,' ').replace(/&lt;/g,' minore di ').replace(/≥/g,' maggiore o uguale a ').replace(/[^\u0000-ɏ\s.,;:!?'"()\-]/g,' ').replace(/\bd(4|6|8|10|12|20)\b/g,'di $1'); }
+function clean(t){ return String(t).replace(/<[^>]+>/g,' ').replace(/&lt;/g,' minore di ').replace(/≥/g,' maggiore o uguale a ').replace(/[^\u0000-ɏ\s.,;:!?'"()\-]/g,' ').replace(/\bd10 delle decine\b/g,'dado delle decine').replace(/\bd(4|6|8|10|12|20)\b/g,'di $1'); }
 function speakL(lines){ if(!voice||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); var vs=voices();
   lines.forEach(function(l){ var V=VOX[l[0]]||VOX.n, u=new SpeechSynthesisUtterance(clean(l[1])); u.lang='it-IT'; u.pitch=V.p; u.rate=V.r; if(vs) u.voice=vs[V.g]; speechSynthesis.speak(u); }); }catch(e){} }
 function speak(t){ speakL([['n',t]]); }
@@ -290,7 +291,7 @@ var CH=[
   {t:'check',sc:{bg:'caverna',ch:[H0,G0],it:[['torcia',460,1.1]]},need:8,lines:[['n','Prova ad accendere la torcia con la pietra focaia!']],ok:'Fiuuu! La torcia si accende e illumina tutta la caverna.',ko:'Ahia, ti sei pizzicato le dita! Alla fine però la torcia si accende.',koDmg:1},
   {t:'fight',foe:{k:'fantasma',n:'Fantasma burlone',hp:10,ac:9,str:10,dmg:['d4'],gold:8,bg:'caverna',y:250,hi:['fantasma','Uuuuh! Buuuh! Questa è la mia caverna!'],hurt:['fantasma','Uuuh, mi hai fatto il solletico!'],ko:['fantasma','Va bene, uuuh, me ne vado a spaventare i pipistrelli!']}},
   {t:'check',sc:{bg:'caverna',ch:[['hero',200]],it:[['ragnatela',520,1.3,250]]},need:10,lines:[['n','Una gigantesca ragnatela blocca il passaggio!'],['grigio','Tagliala con un colpo preciso, svelto!']],ok:'Zac! La ragnatela si apre e il ragno scappa via.',ko:'Ti ci appiccichi dentro! Grigio la rosicchia per liberarti.',koDmg:2},
-  {t:'gold',sc:{bg:'caverna',ch:[H0,G0],it:[['forziere',540,1.4]]},dice:['d12','d6','d4'],lines:[['n','In fondo alla caverna c\'è un vecchio forziere pieno di cristalli!'],['hero','Che tesoro! Contiamo quanto vale!']]},
+  {t:'gold',sc:{bg:'caverna',ch:[H0,G0],it:[['forziere',540,1.4]]},big:1,dice:['d12','d6','d4'],lines:[['n','In fondo alla caverna c\'è un vecchio forziere pieno di cristalli!'],['hero','Che tesoro! Contiamo quanto vale!']]},
   {t:'heal',sc:{bg:'caverna',ch:[H0,G0],it:[['fontana',540,1.2]]},dice:['d8'],lines:[['n','Trovi una fontanella magica.'],['grigio','Bevi! Quest\'acqua fa guarire le ferite.']]}]},
  {n:'La Palude della Strega',e:'🐸',bg:'palude',info:'Una strega... gentile?',steps:[
   {t:'say',sc:{bg:'palude',ch:[H0,G0],it:[['casetta',580,1]]},lines:[['n','La strada attraversa una palude piena di nebbia. Le rane gracidano, e in mezzo c\'è una casetta storta.']]},
@@ -306,6 +307,7 @@ var CH=[
   {t:'heal',sc:{bg:'caverna',ch:[H0,G0]},dice:['d10'],lines:[['grigio','Prima dell\'ultima stanza riposiamoci un attimo. Bevi dalla borraccia!']]},
   {t:'say',sc:{bg:'torre',ch:[['hero',120],['drago',560,.72,1]],it:[['corona',730,.8]]},lines:[['n','Nella stanza più alta, sopra un mucchio d\'oro, dorme il drago Fumobrace con la Corona di Luce! Apre un occhio...'],['drago','CHI OSA DISTURBARE IL MIO SONNO? La corona è MIA!'],['hero','Sono venuto a riprenderla, drago!']]},
   {t:'fight',foe:{k:'drago',n:'Drago Fumobrace',sz:.72,x:610,hp:30,ac:11,str:12,dmg:['d10'],fire:['d12','d4'],gold:40,boss:1,bg:'torre',hi:['drago','Ah ah ah! Ti brucio come un marshmallow!'],hurt:['drago','GRRR! Questa mi ha fatto male!'],ko:['drago','Basta, basta! Hai vinto tu! Non rubo più niente, promesso!']}},
+  {t:'gold',sc:{bg:'torre',ch:[H0,G0],it:[['forziere',560,1.4],['bottino',430,1.3]]},big:1,dice:['d12','d8'],lines:[['n','Dietro al posto del drago c\'è il suo tesoro: una montagna di monete d\'oro!'],['grigio','Wow! Contiamole tutte!']]},
   {t:'say',sc:{bg:'torre',ch:[['hero',300],['grigio',420,1,1]],it:[['corona',560,1.2]]},lines:[['n','Il drago, sconfitto, scappa volando dalla finestra. Prendi la Corona di Luce!'],['grigio','Ce l\'abbiamo fatta! Sei un vero eroe!']]},
   {t:'end'}]}];
 var NAMES={re:'Il Re',grigio:'Grigio',goblin:'Goblin',troll:'Troll',fantasma:'Fantasma',rana:'Rana gigante',nonna:'Nonna Ortica',scheletro:'Scheletro',drago:'Fumobrace'};
@@ -319,21 +321,21 @@ function hpStat(){ if(!G) return; $('stat').innerHTML=HEROES[G.cls].e+' '+esc(G.
 function show(id){ ['menu','map','game','heroSel','diceSel'].forEach(function(s){ $(s).hidden=(s!==id); }); $('hud').hidden=!(id==='game'||id==='map'); if(id==='map'){ $('bVoice').hidden=true; } else $('bVoice').hidden=false; }
 function toMenu(){ shut(); save(); paused=false; $('pauseOv').hidden=true; show('menu'); menuInfo(true); }
 function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-var DUSE={d12:'Il d12 ha 12 facce a forma di pentagono: lo userai per i tesori e per il soffio di fuoco del drago!',d20:'Il d20 è il re dei dadi! D\'ora in poi le prove e i colpi si fanno con lui: per vincere servono numeri più grandi.',d10:'Il d10 arriva fino a 10 (lo 0 vale 10)!',d8:'Il d8 sembra un diamante: arriva fino a 8.',d6:'Il d6 è il cubo, arriva fino a 6.',d4:'Il d4 è la piramide: leggi il numero in alto.'};
+var DUSE={d00:'Il dado delle decine ha i numeri 00, 10, 20... fino a 90. Si tira insieme al d10 per fare numeri grandi fino a 100: con 30 e 7 fa 37! Lo userai per i tesori più grandi.',d12:'Il d12 ha 12 facce a forma di pentagono: lo userai per i tesori e per il soffio di fuoco del drago!',d20:'Il d20 è il re dei dadi! D\'ora in poi le prove e i colpi si fanno con lui: per vincere servono numeri più grandi.',d10:'Il d10 arriva fino a 10 (lo 0 vale 10)!',d8:'Il d8 sembra un diamante: arriva fino a 8.',d6:'Il d6 è il cubo, arriva fino a 6.',d4:'Il d4 è la piramide: leggi il numero in alto.'};
 function dailyAsk(force){ var miss=DICE.filter(function(d){ return !OWN[d]; }); if(!miss.length) return; if(!force&&L('dadi-ask-'+ME,'')===today()) return;
   var sel={}, o=document.createElement('div'); o.className='ov'; o.id='askOv'; document.body.appendChild(o);
   function draw(){ var h='<div class="box parch"><div style="font-size:54px">🎁</div><h2>Quale altro dado hai trovato oggi?</h2><p style="font-size:17px">Tocca il dado nuovo che hai trovato nel calendario.</p><div>';
-    miss.forEach(function(d){ h+='<div class="dsel parch'+(sel[d]?'':' no')+'" data-d="'+d+'" style="'+(sel[d]?'background:#fff3b0;opacity:1':'opacity:.8')+'">'+dieSVG(d,null,84)+'<div style="font-size:20px;font-weight:700">'+d+'</div><div style="font-size:14px">'+(sel[d]?'✔ Trovato!':'tocca qui')+'</div></div>'; });
+    miss.forEach(function(d){ h+='<div class="dsel parch'+(sel[d]?'':' no')+'" data-d="'+d+'" style="'+(sel[d]?'background:#fff3b0;opacity:1':'opacity:.8')+'">'+dieSVG(d,null,84)+'<div style="font-size:20px;font-weight:700">'+(d==='d00'?'d10 decine':d)+'</div><div style="font-size:14px">'+(sel[d]?'✔ Trovato!':'tocca qui')+'</div></div>'; });
     o.innerHTML=h+'</div><div style="margin-top:10px"></div></div>'; var bx=o.querySelector('.box > div:last-child');
     [].forEach.call(o.querySelectorAll('.dsel'),function(el){ tap(el,function(){ ac(); var d=el.getAttribute('data-d'); sel[d]=!sel[d]; tone(sel[d]?880:440,.12,'triangle',.06); draw(); }); });
     var any=false; for(var k in sel) if(sel[k]) any=true;
     var b1=document.createElement('button'); b1.type='button'; b1.className='btn g'+(any?'':' off'); b1.textContent='✔ Ho trovato questo!'; tap(b1,function(){ if(!any) return; var got=[]; for(var k in sel) if(sel[k]){ OWN[k]=1; got.push(k); } S(DKEY,OWN); S('dadi-ask-'+ME,today()); jingle([523,659,784,1047,1319]); 
       var h2='<div class="box parch"><div style="font-size:54px">🎉</div><h2>Nuovo dado!</h2><div>'; got.forEach(function(d){ h2+=dieSVG(d,null,100)+'<p style="font-size:18px">'+DUSE[d]+'</p>'; }); o.innerHTML=h2+'</div></div>';
-      var b3=document.createElement('button'); b3.type='button'; b3.className='btn g'; b3.textContent='Evviva! ▶'; tap(b3,function(){ o.parentNode.removeChild(o); menuInfo(true); }); o.querySelector('.box').appendChild(b3); speak('Nuovo dado! '+got.join(' e ')); });
+      var b3=document.createElement('button'); b3.type='button'; b3.className='btn g'; b3.textContent='Evviva! ▶'; tap(b3,function(){ o.parentNode.removeChild(o); menuInfo(true); }); o.querySelector('.box').appendChild(b3); speak('Nuovo dado! '+got.map(DN).join(' e ')); });
     var b2=document.createElement('button'); b2.type='button'; b2.className='btn w'; b2.textContent='Oggi nessun dado'; tap(b2,function(){ S('dadi-ask-'+ME,today()); o.parentNode.removeChild(o); });
     bx.appendChild(b1); bx.appendChild(b2); }
   draw(); }
-function menuInfo(noAsk){ $('menuArt').innerHTML=scene({bg:'torre',ch:[['hero',140,1,0,{cls:'cav'}],['grigio',260],['drago',580,.7,1,{fire:1}]]}); G=L(KEY,null); $('bCont').hidden=!G; var h=''; DICE.forEach(function(d){ h+=dieSVG(d,null,58,OWN[d]?'':'no'); }); $('menuDice').innerHTML=h; $('rec').textContent=REC.wins?('Avventure completate: '+REC.wins+' · record stelle: '+REC.best+' ⭐'):''; if(!noAsk) dailyAsk(); }
+function menuInfo(noAsk){ $('bFound').hidden=!DICE.filter(function(d){ return !OWN[d]; }).length; $('menuArt').innerHTML=scene({bg:'torre',ch:[['hero',140,1,0,{cls:'cav'}],['grigio',260],['drago',580,.7,1,{fire:1}]]}); G=L(KEY,null); $('bCont').hidden=!G; var h=''; DICE.forEach(function(d){ h+=dieSVG(d,null,58,OWN[d]?'':'no'); }); $('menuDice').innerHTML=h; $('rec').textContent=REC.wins?('Avventure completate: '+REC.wins+' · record stelle: '+REC.best+' ⭐'):''; if(!noAsk) dailyAsk(); }
 function heroSel(){ var h=''; for(var k in HEROES){ var H=HEROES[k], dd=''; EX(H.dmg).forEach(function(d){ dd+=dieSVG(d,null,40); }); h+='<div class="hero parch" data-k="'+k+'"><div><svg width="120" height="150" viewBox="-75 -185 150 190">'+CHR.hero({cls:k})+'</svg></div><b>'+H.n+'</b><span>❤️ '+H.hp+' cuori</span><div style="margin:6px 0">'+dd+'</div><span>'+H.info+'</span></div>'; }
   $('heroes').innerHTML=h; [].forEach.call(document.querySelectorAll('.hero'),function(el){ tap(el,function(){ newGame(el.getAttribute('data-k')); }); }); show('heroSel'); }
 function newGame(cls){ var H=HEROES[cls]; G={cls:cls,name:ME,hp:H.hp,max:H.hp,gold:0,stars:0,pot:0,shield:0,amu:0,ch:0,done:[],q:null,fight:null}; save();
@@ -358,7 +360,7 @@ function next(resume){ hpStat(); save(); if(!G.q||!G.q.length){ chDone(); return
   if(s.t==='say'){ art(s.sc||s.art); if(s.lines) talk(s.lines); else say(s.txt); ctrl(''); if(s.heal){ G.hp=G.max; hpStat(); $('txt').innerHTML+='<div style="color:#2e7a2e;font-size:18px">❤️ Ti sei riposato: cuori tutti pieni!</div>'; } btn('Avanti ▶','',adv); }
   else if(s.t==='check') doCheck(s);
   else if(s.t==='fight') doFight(s,resume);
-  else if(s.t==='gold'){ art(s.sc||s.art); sayL(s.lines||[['n',s.txt]],'Tira '+dlist(EX(s.dice))+'.'); ctrl(''); rollDice(EX(s.dice),function(v,tot){ G.gold+=tot; jingle([660,880,1047]); say('Evviva! Hai trovato <b>'+tot+' monete</b> d\'oro! 💰'); ctrl(''); btn('Avanti ▶','',adv); }); }
+  else if(s.t==='gold'){ var gd=(s.big&&OWN.d00&&OWN.d10)?['d00','d10']:EX(s.dice); art(s.sc||s.art); sayL(s.lines||[['n',s.txt]],'Tira '+dlist(gd)+(gd[0]==='d00'?' insieme: fanno un numero grande!':'.')); ctrl(''); rollDice(gd,function(v,tot){ G.gold+=tot; jingle([660,880,1047]); say('Evviva! Hai trovato <b>'+tot+' monete</b> d\'oro! 💰'); ctrl(''); btn('Avanti ▶','',adv); }); }
   else if(s.t==='heal'){ art(s.sc||s.art); sayL(s.lines||[['n',s.txt]],'Tira '+dlist(EX(s.dice))+' per vedere quanti cuori recuperi.'); ctrl(''); rollDice(EX(s.dice),function(v,tot){ var before=G.hp; G.hp=Math.min(G.max,G.hp+tot); jingle([523,659,784]); say('Ti senti meglio! Recuperi <b>'+tot+' cuori</b>.'+(G.hp===G.max&&before+tot>G.max?' Ora sei al massimo!':'')+' ❤️ '+G.hp+'/'+G.max); hpStat(); ctrl(''); btn('Avanti ▶','',adv); }); }
   else if(s.t==='riddle'){ art(s.sc||s.art); if(s.who) talk([[s.who,s.q]]); else say(s.q); ctrl(''); s.opts.slice().sort(function(){ return Math.random()-.5; }).forEach(function(o){ btn(o,'w',function(){ var ok=o===s.ok; if(ok){ G.stars++; jingle([660,880]); } else tone(200,.3,'sawtooth',.05); if(s.who) talk([[s.who,(ok?s.okTxt:s.koTxt)]].concat(ok?[['n','⭐ Risposta giusta: +1 stella!']]:[])); else say((ok?'⭐ ':'')+(ok?s.okTxt:s.koTxt)); ctrl(''); btn('Avanti ▶','',adv); }); }); }
   else if(s.t==='choice'){ art(s.sc||s.art); if(s.lines) talk(s.lines); else say(s.txt); ctrl(''); s.opts.forEach(function(o){ var b=btn(o.l,'w',function(){ if(o.gold){ if(G.gold<o.gold) return; G.gold-=o.gold; } G.q.shift(); G.q=JSON.parse(JSON.stringify(o.steps)).concat(G.q); next(); }); if(o.gold&&G.gold<o.gold){ b.className+=' off'; b.innerHTML+='<br><small style="font-size:14px">(hai solo '+G.gold+' monete)</small>'; } }); }
@@ -398,7 +400,7 @@ function myTurn(f){ save(); hpStat(); foeArt(f); var H=HEROES[G.cls], hd=HD(), a
     rollDice(dice,function(vv,tot){ if(crit){ doubleQ(tot,function(t2){ hit(f,t2); }); } else hit(f,tot); }); });
   if(G.pot&&G.hp<G.max){ btn('❤ Bevi una pozione ('+G.pot+')','g',function(){ G.pot--; say('Glu glu! Tira '+dlist(EX(['d8']))+': sono i cuori che recuperi.'); ctrl(''); rollDice(EX(['d8']),function(v,tot){ G.hp=Math.min(G.max,G.hp+tot); jingle([523,659,784]); say('Recuperi <b>'+tot+' cuori</b>! ❤️ '+G.hp+'/'+G.max); hpStat(); ctrl(''); btn('Ora attacca! ▶','',function(){ myTurn(f); }); }); }); }
   }
-function dlist(d){ return d.map(function(x){ return '<b>'+x+'</b>'; }).join(d.length>2?', ':' e ').replace(/, ([^,]*)$/,' e $1'); }
+function dlist(d){ return d.map(function(x){ return '<b>'+DN(x)+'</b>'; }).join(d.length>2?', ':' e ').replace(/, ([^,]*)$/,' e $1'); }
 function hit(f,dmg){ G.fight.hp-=dmg; if(G.fight.hp>0) foeArt(f,'hit'); tone(140,.25,'square',.08); setTimeout(function(){ tone(110,.3,'square',.06); },120);
   if(G.fight.hp<=0){ foeArt(f,'dead'); G.gold+=f.gold; G.stars++; jingle([523,659,784,1047]); talk((f.ko?[f.ko]:[]).concat([['n','💥 '+dmg+' danni! Il <b>'+f.n+'</b> è sconfitto! Vinci <b>'+f.gold+' monete</b> e una ⭐.']])); ctrl(''); btn('Avanti ▶','',adv); save(); return; }
   talk((f.hurt&&Math.random()<.6?[f.hurt]:[]).concat([['n','💥 Fai <b>'+dmg+' danni</b> al '+f.n+'! Gli restano '+G.fight.hp+' cuori.']])); ctrl(''); btn('Avanti ▶','',function(){ foeTurn(f); }); save(); }
@@ -433,17 +435,17 @@ function doEnd(){ art({bg:'festa',ch:[['re',260],['hero',420,1,1],['grigio',560,
 function rollDice(dice,cb){ var vals=[], i=0;
   function row(){ var h='<div style="margin:2px 0 6px">'; dice.forEach(function(d,j){ h+='<span class="rolled">'+dieSVG(d,j<vals.length?vals[j]:(j===i?'?':null),j===i?66:48)+'</span>'; }); return h+'</div>'; }
   function ask(){ ctrl(''); var d=dice[i], wrap=document.createElement('div');
-    wrap.innerHTML=row()+'<div style="font-size:19px;margin:4px">'+(dice.length>1?'Dado '+(i+1)+' di '+dice.length+': ':'')+'quanto ha fatto il <b>'+d+'</b>?'+(d==='d10'?' <small>(lo 0 vale 10)</small>':'')+(dice.slice(0,i).indexOf(d)>=0?' <small>(tiralo un\'altra volta!)</small>':'')+'</div>';
+    wrap.innerHTML=row()+'<div style="font-size:19px;margin:4px">'+(dice.length>1?'Dado '+(i+1)+' di '+dice.length+': ':'')+'quanto ha fatto il <b>'+DN(d)+'</b>?'+(d==='d10'?(dice.indexOf('d00')>=0?' <small>(lo 0 vale 10)</small>':' <small>(lo 0 vale 10)</small>'):'')+(d==='d00'?' <small>(00 vale 0)</small>':'')+(dice.slice(0,i).indexOf(d)>=0?' <small>(tiralo un\'altra volta!)</small>':'')+'</div>';
     $('ctrl').appendChild(wrap);
-    if(OWN[d]) numPad(1,DMAX[d],d==='d10',function(n){ vals.push(n); i++; tone(500+i*80,.1,'triangle',.06); if(i<dice.length) ask(); else done(); });
-    else { var nb=document.createElement('div'); nb.innerHTML='<div style="font-size:16px;margin:4px">Non hai ancora il '+d+'? Lo tiro io!</div>'; $('ctrl').appendChild(nb); btn('🎲 Tira il '+d,'p',function(){ virt(d,function(n){ vals.push(n); i++; if(i<dice.length) ask(); else done(); }); }); } }
+    if(OWN[d]) numPad(d==='d00'?0:1,DMAX[d],d==='d00'?'tens':d==='d10',function(n){ vals.push(n); i++; tone(500+i*80,.1,'triangle',.06); if(i<dice.length) ask(); else done(); });
+    else { var nb=document.createElement('div'); nb.innerHTML='<div style="font-size:16px;margin:4px">Non hai ancora il '+DN(d)+'? Lo tiro io!</div>'; $('ctrl').appendChild(nb); btn('🎲 Tira il '+DN(d),'p',function(){ virt(d,function(n){ vals.push(n); i++; if(i<dice.length) ask(); else done(); }); }); } }
   function done(){ var tot=0; vals.forEach(function(v){ tot+=v; }); if(dice.length===1){ cb(vals,tot); return; } sumQ(vals,dice,function(){ cb(vals,tot); }); }
   ask(); }
-function virt(d,cb){ ctrl(''); var w=document.createElement('div'); $('ctrl').appendChild(w); var k=0, n=1, iv=setInterval(function(){ n=R(1,DMAX[d]); w.innerHTML='<span class="rolled">'+dieSVG(d,n,90,'spin')+'</span>'; tone(300+R(0,300),.04,'square',.02); if(++k>12){ clearInterval(iv); w.innerHTML='<span class="rolled">'+dieSVG(d,n,90)+'</span><div class="big">'+n+'!</div>'; setTimeout(function(){ cb(n); },900); } },90); }
+function virt(d,cb){ ctrl(''); var w=document.createElement('div'); $('ctrl').appendChild(w); var k=0, n=1, iv=setInterval(function(){ n=d==='d00'?R(0,9)*10:R(1,DMAX[d]); w.innerHTML='<span class="rolled">'+dieSVG(d,n,90,'spin')+'</span>'; tone(300+R(0,300),.04,'square',.02); if(++k>12){ clearInterval(iv); w.innerHTML='<span class="rolled">'+dieSVG(d,n,90)+'</span><div class="big">'+n+'!</div>'; setTimeout(function(){ cb(n); },900); } },90); }
 function numPad(min,max,d10,cb,title){ var cur='', w=document.createElement('div'); w.innerHTML=(title||'')+'<div style="display:inline-block;vertical-align:middle;max-width:300px;margin:0 10px"><span id="disp"></span><div class="msg" id="pmsg"></div></div><div class="pad" id="pad" style="vertical-align:middle"></div>'; $('ctrl').appendChild(w);
-  function upd(){ $('disp').textContent=cur||' '; }
+  function upd(){ if($('disp')) $('disp').textContent=cur||' '; }
   var pad=$('pad'); [1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].forEach(function(k,j){ if(j%3===0&&j) pad.appendChild(document.createElement('br')); var b=document.createElement('button'); b.type='button'; b.className='btn k '+(k==='OK'?'g':k==='⌫'?'r':'w'); b.textContent=k; tap(b,function(){ if(paused) return; ac();
-      if(k==='⌫') cur=cur.slice(0,-1); else if(k==='OK'){ if(!cur) return; var n=+cur; if(d10&&n===0) n=10; if(n<min||n>max){ $('pmsg').textContent=max<=20?('Il dado arriva solo fino a '+max+': controlla bene!'):'Hmm, controlla il numero!'; tone(200,.2,'square',.04); cur=''; upd(); return; } cb(n); return; }
+      if(k==='⌫') cur=cur.slice(0,-1); else if(k==='OK'){ if(!cur) return; var n=+cur; if(d10==='tens'&&(n%10||n>90)){ $('pmsg').textContent='Sul dado delle decine i numeri finiscono con lo 0: 00, 10, 20... fino a 90!'; tone(200,.2,'square',.04); cur=''; upd(); return; } if(d10===true&&n===0) n=10; if(n<min||n>max){ $('pmsg').textContent=max<=20?('Il dado arriva solo fino a '+max+': controlla bene!'):'Hmm, controlla il numero!'; tone(200,.2,'square',.04); cur=''; upd(); return; } cur=''; upd(); cb(n); return; }
       else if(cur.length<3){ cur=(cur==='0'?'':cur)+k; tone(700,.04,'triangle',.03); }
       upd(); }); pad.appendChild(b); }); upd(); }
 function sumQ(vals,dice,cb){ var tot=0, tries=0; vals.forEach(function(v){ tot+=v; });
@@ -451,7 +453,8 @@ function sumQ(vals,dice,cb){ var tot=0, tries=0; vals.forEach(function(v){ tot+=
     speak('Quanto fa '+vals.join(' più ')+'?');
     numPad(0,999,false,function(n){ if(n===tot){ if(!tries){ G.stars++; hpStat(); } jingle([784,988,1175]); ctrl(''); var ok=document.createElement('div'); ok.innerHTML='<div class="eq">'+vals.join(' + ')+' = '+tot+' ✅</div><div style="font-size:20px">'+(tries?'Giusto!':'Bravissimo! +1 ⭐')+'</div>'; $('ctrl').appendChild(ok); speak(tries?'Giusto!':'Bravissimo!'); setTimeout(cb,1300); return; }
       tries++; tone(200,.25,'sawtooth',.04);
-      if(tries===1){ var big=Math.max.apply(null,vals), rest=tot-big; $('pmsg').innerHTML='Quasi! Parti dal numero più grande, <b>'+big+'</b>, e conta avanti di <b>'+rest+'</b> sulle dita.'; speak('Quasi! Parti da '+big+' e conta avanti di '+rest); }
+      if(tries===1&&dice.indexOf('d00')>=0&&vals.length===2){ var dz=vals[dice.indexOf('d00')], un=tot-dz; $('pmsg').innerHTML='Quasi! Il dado delle decine dice <b>'+dz+'</b>, l\'altro aggiunge <b>'+un+'</b>: '+dz+' e '+un+'...'; speak('Quasi! '+dz+' più '+un); }
+      else if(tries===1){ var big=Math.max.apply(null,vals), rest=tot-big; $('pmsg').innerHTML='Quasi! Parti dal numero più grande, <b>'+big+'</b>, e conta avanti di <b>'+rest+'</b> sulle dita.'; speak('Quasi! Parti da '+big+' e conta avanti di '+rest); }
       else { ctrl(''); var big2=Math.max.apply(null,vals), st=[], c=big2; for(var q=0;q<tot-big2;q++){ c++; st.push(c); } var w2=document.createElement('div'); w2.innerHTML='<div style="font-size:19px">Contiamo insieme: parti da <b>'+big2+'</b>...</div><div class="eq">'+big2+(st.length?' → '+st.join(' → '):'')+'</div><div class="eq">'+vals.join(' + ')+' = '+tot+'</div>'; $('ctrl').appendChild(w2); speak('Contiamo insieme: '+[big2].concat(st).join(', ')+'. Fa '+tot); btn('Ho capito! ▶','',cb); } },'');
   }
   ask(); }
@@ -459,14 +462,14 @@ function doubleQ(n,cb){ ctrl(''); var w=document.createElement('div'); w.innerHT
   numPad(0,999,false,function(v){ if(v===n*2){ if(!tries){ G.stars++; hpStat(); } jingle([784,988,1175]); cb(n*2); return; } tries++; if(tries>=2){ $('pmsg').innerHTML='Era <b>'+(n*2)+'</b>: '+n+' + '+n+' = '+(n*2)+'.'; setTimeout(function(){ cb(n*2); },1800); } else $('pmsg').textContent='Quasi! Prova a fare '+n+' + '+n+'.'; },''); }
 
 // ---------- dadi posseduti ----------
-function diceSel(){ var h=''; DICE.forEach(function(d){ h+='<div class="dsel parch'+(OWN[d]?'':' no')+'" data-d="'+d+'">'+dieSVG(d,null,80)+'<div style="font-size:18px;font-weight:700">'+d+'</div><div style="font-size:14px">'+(OWN[d]?'✔ Ce l\'ho':'Non ancora')+'</div></div>'; });
+function diceSel(){ var h=''; DICE.forEach(function(d){ h+='<div class="dsel parch'+(OWN[d]?'':' no')+'" data-d="'+d+'">'+dieSVG(d,null,80)+'<div style="font-size:18px;font-weight:700">'+(d==='d00'?'d10 decine':d)+'</div><div style="font-size:14px">'+(OWN[d]?'✔ Ce l\'ho':'Non ancora')+'</div></div>'; });
   $('dlist').innerHTML=h; [].forEach.call(document.querySelectorAll('.dsel'),function(el){ tap(el,function(){ var d=el.getAttribute('data-d'); OWN[d]=OWN[d]?0:1; S(DKEY,OWN); if(OWN[d]) jingle([660,880]); diceSel(); }); }); show('diceSel'); }
 
 // ---------- comandi ----------
 tap($('bNew'),function(){ ac(); heroSel(); });
 tap($('bCont'),function(){ ac(); G=L(KEY,null); if(!G) return; if(G.q&&G.q.length){ show('game'); next(true); } else openMap(); });
 tap($('bHeroBack'),toMenu);
-tap($('bMyDice'),diceSel); tap($('bDiceOk'),function(){ show('menu'); menuInfo(true); });
+tap($('bMyDice'),diceSel); tap($('bFound'),function(){ ac(); dailyAsk(true); }); tap($('bDiceOk'),function(){ show('menu'); menuInfo(true); });
 tap($('bHow'),function(){ $('howOv').querySelector('h2').textContent='Come si gioca'; $('bHowOk').textContent='Ho capito!'; $('howOv').hidden=false; });
 tap($('bHowOk'),function(){ $('howOv').hidden=true; shut(); if(G&&$('heroSel').hidden===false){ openMap(); } });
 tap($('bBack'),function(){ if($('game').hidden) toMenu(); else { shut(); save(); openMap(); } });
