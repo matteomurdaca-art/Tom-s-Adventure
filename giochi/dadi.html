@@ -145,7 +145,10 @@ function R(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
 function esc(s){ return String(s); }
 var ME=L('sala-player','Tommy'), KEY='dadi-'+ME, DKEY='dadi-miei-'+ME;
 var DICE=['d4','d6','d8','d10','d00','d12','d20'], DMAX={d4:4,d6:6,d8:8,d10:10,d00:90,d12:12,d20:20};
-function DN(d){ return d==='d00'?'d10 delle decine':d; }
+function DN(d){ return d==='d00'?'d100':d; }
+function PCT(dice){ return dice.length===2&&dice[0]==='d00'&&dice[1]==='d10'; }
+function TOT(vals,dice){ if(PCT(dice)&&vals[0]===0&&vals[1]===0) return 100; var t=0; vals.forEach(function(v){ t+=v; }); return t; }
+function SV(v,d){ return d==='d00'&&v===0?'00':String(v); }
 var DCOL={d4:'#e0373f',d6:'#f28c28',d8:'#f2c230',d10:'#3fae4a',d00:'#1a9a9a',d12:'#3f86d4',d20:'#8a4ad0'};
 var OWN=L(DKEY,{d4:1,d6:1,d8:1,d10:1,d00:0,d12:0,d20:0});
 function HD(){ return OWN.d20?'d20':OWN.d10?'d10':'d20'; }
@@ -174,7 +177,7 @@ var VV=null; function voices(){ if(VV) return VV; var all=[]; try{ all=speechSyn
   var f=it.filter(function(v){ return /alice|federica|elsa|paola|emma|silvia|carla|female|donna/i.test(v.name); })[0], m=it.filter(function(v){ return /luca|cosimo|diego|giorgio|paolo|male|uomo/i.test(v.name)&&!/female/i.test(v.name); })[0];
   VV={f:f||it[0],m:m||it[0]}; return VV; }
 try{ if(window.speechSynthesis&&speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged',function(){ VV=null; }); }catch(e){}
-function clean(t){ return String(t).replace(/<[^>]+>/g,' ').replace(/&lt;/g,' minore di ').replace(/≥/g,' maggiore o uguale a ').replace(/[^\u0000-ɏ\s.,;:!?'"()\-]/g,' ').replace(/\bd10 delle decine\b/g,'dado delle decine').replace(/\bd(4|6|8|10|12|20)\b/g,'di $1'); }
+function clean(t){ return String(t).replace(/<[^>]+>/g,' ').replace(/&lt;/g,' minore di ').replace(/≥/g,' maggiore o uguale a ').replace(/[^\u0000-ɏ\s.,;:!?'"()\-]/g,' ').replace(/\bd(4|6|8|10|12|20|100)\b/g,'di $1'); }
 function speakL(lines){ if(!voice||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); var vs=voices();
   lines.forEach(function(l){ var V=VOX[l[0]]||VOX.n, u=new SpeechSynthesisUtterance(clean(l[1])); u.lang='it-IT'; u.pitch=V.p; u.rate=V.r; if(vs) u.voice=vs[V.g]; speechSynthesis.speak(u); }); }catch(e){} }
 function speak(t){ speakL([['n',t]]); }
@@ -321,11 +324,11 @@ function hpStat(){ if(!G) return; $('stat').innerHTML=HEROES[G.cls].e+' '+esc(G.
 function show(id){ ['menu','map','game','heroSel','diceSel'].forEach(function(s){ $(s).hidden=(s!==id); }); $('hud').hidden=!(id==='game'||id==='map'); if(id==='map'){ $('bVoice').hidden=true; } else $('bVoice').hidden=false; }
 function toMenu(){ shut(); save(); paused=false; $('pauseOv').hidden=true; show('menu'); menuInfo(true); }
 function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-var DUSE={d00:'Il dado delle decine ha i numeri 00, 10, 20... fino a 90. Si tira insieme al d10 per fare numeri grandi fino a 100: con 30 e 7 fa 37! Lo userai per i tesori più grandi.',d12:'Il d12 ha 12 facce a forma di pentagono: lo userai per i tesori e per il soffio di fuoco del drago!',d20:'Il d20 è il re dei dadi! D\'ora in poi le prove e i colpi si fanno con lui: per vincere servono numeri più grandi.',d10:'Il d10 arriva fino a 10 (lo 0 vale 10)!',d8:'Il d8 sembra un diamante: arriva fino a 8.',d6:'Il d6 è il cubo, arriva fino a 6.',d4:'Il d4 è la piramide: leggi il numero in alto.'};
+var DUSE={d00:'Il d100 ha i numeri delle decine: 00, 10, 20... fino a 90. Si tira insieme al d10, che dà le unità: 30 e 7 fanno 37! E quando escono 00 e 0 insieme fa 100, il tiro più alto. Lo userai per i tesori più grandi.',d12:'Il d12 ha 12 facce a forma di pentagono: lo userai per i tesori e per il soffio di fuoco del drago!',d20:'Il d20 è il re dei dadi! D\'ora in poi le prove e i colpi si fanno con lui: per vincere servono numeri più grandi.',d10:'Il d10 arriva fino a 10 (lo 0 vale 10)!',d8:'Il d8 sembra un diamante: arriva fino a 8.',d6:'Il d6 è il cubo, arriva fino a 6.',d4:'Il d4 è la piramide: leggi il numero in alto.'};
 function dailyAsk(force){ var miss=DICE.filter(function(d){ return !OWN[d]; }); if(!miss.length) return; if(!force&&L('dadi-ask-'+ME,'')===today()) return;
   var sel={}, o=document.createElement('div'); o.className='ov'; o.id='askOv'; document.body.appendChild(o);
   function draw(){ var h='<div class="box parch"><div style="font-size:54px">🎁</div><h2>Quale altro dado hai trovato oggi?</h2><p style="font-size:17px">Tocca il dado nuovo che hai trovato nel calendario.</p><div>';
-    miss.forEach(function(d){ h+='<div class="dsel parch'+(sel[d]?'':' no')+'" data-d="'+d+'" style="'+(sel[d]?'background:#fff3b0;opacity:1':'opacity:.8')+'">'+dieSVG(d,null,84)+'<div style="font-size:20px;font-weight:700">'+(d==='d00'?'d10 decine':d)+'</div><div style="font-size:14px">'+(sel[d]?'✔ Trovato!':'tocca qui')+'</div></div>'; });
+    miss.forEach(function(d){ h+='<div class="dsel parch'+(sel[d]?'':' no')+'" data-d="'+d+'" style="'+(sel[d]?'background:#fff3b0;opacity:1':'opacity:.8')+'">'+dieSVG(d,null,84)+'<div style="font-size:20px;font-weight:700">'+(d==='d00'?'d100':d)+'</div><div style="font-size:14px">'+(sel[d]?'✔ Trovato!':'tocca qui')+'</div></div>'; });
     o.innerHTML=h+'</div><div style="margin-top:10px"></div></div>'; var bx=o.querySelector('.box > div:last-child');
     [].forEach.call(o.querySelectorAll('.dsel'),function(el){ tap(el,function(){ ac(); var d=el.getAttribute('data-d'); sel[d]=!sel[d]; tone(sel[d]?880:440,.12,'triangle',.06); draw(); }); });
     var any=false; for(var k in sel) if(sel[k]) any=true;
@@ -435,34 +438,36 @@ function doEnd(){ art({bg:'festa',ch:[['re',260],['hero',420,1,1],['grigio',560,
 function rollDice(dice,cb){ var vals=[], i=0;
   function row(){ var h='<div style="margin:2px 0 6px">'; dice.forEach(function(d,j){ h+='<span class="rolled">'+dieSVG(d,j<vals.length?vals[j]:(j===i?'?':null),j===i?66:48)+'</span>'; }); return h+'</div>'; }
   function ask(){ ctrl(''); var d=dice[i], wrap=document.createElement('div');
-    wrap.innerHTML=row()+'<div style="font-size:19px;margin:4px">'+(dice.length>1?'Dado '+(i+1)+' di '+dice.length+': ':'')+'quanto ha fatto il <b>'+DN(d)+'</b>?'+(d==='d10'?(dice.indexOf('d00')>=0?' <small>(lo 0 vale 10)</small>':' <small>(lo 0 vale 10)</small>'):'')+(d==='d00'?' <small>(00 vale 0)</small>':'')+(dice.slice(0,i).indexOf(d)>=0?' <small>(tiralo un\'altra volta!)</small>':'')+'</div>';
+    wrap.innerHTML=row()+'<div style="font-size:19px;margin:4px">'+(dice.length>1?'Dado '+(i+1)+' di '+dice.length+': ':'')+'quanto ha fatto il <b>'+DN(d)+'</b>?'+(d==='d10'?(PCT(dice)?' <small>(qui, insieme al d100, lo 0 vale 0)</small>':' <small>(lo 0 vale 10)</small>'):'')+(d==='d00'?' <small>(scrivi 0 se esce 00)</small>':'')+(dice.slice(0,i).indexOf(d)>=0?' <small>(tiralo un\'altra volta!)</small>':'')+'</div>';
     $('ctrl').appendChild(wrap);
-    if(OWN[d]) numPad(d==='d00'?0:1,DMAX[d],d==='d00'?'tens':d==='d10',function(n){ vals.push(n); i++; tone(500+i*80,.1,'triangle',.06); if(i<dice.length) ask(); else done(); });
+    var pc=PCT(dice)&&d==='d10'; if(OWN[d]) numPad(d==='d00'||pc?0:1,pc?9:DMAX[d],d==='d00'?'tens':(d==='d10'&&!pc),function(n){ vals.push(n); i++; tone(500+i*80,.1,'triangle',.06); if(i<dice.length) ask(); else done(); });
     else { var nb=document.createElement('div'); nb.innerHTML='<div style="font-size:16px;margin:4px">Non hai ancora il '+DN(d)+'? Lo tiro io!</div>'; $('ctrl').appendChild(nb); btn('🎲 Tira il '+DN(d),'p',function(){ virt(d,function(n){ vals.push(n); i++; if(i<dice.length) ask(); else done(); }); }); } }
-  function done(){ var tot=0; vals.forEach(function(v){ tot+=v; }); if(dice.length===1){ cb(vals,tot); return; } sumQ(vals,dice,function(){ cb(vals,tot); }); }
+  function done(){ var tot=TOT(vals,dice); if(dice.length===1){ cb(vals,tot); return; } sumQ(vals,dice,function(){ cb(vals,tot); }); }
   ask(); }
 function virt(d,cb){ ctrl(''); var w=document.createElement('div'); $('ctrl').appendChild(w); var k=0, n=1, iv=setInterval(function(){ n=d==='d00'?R(0,9)*10:R(1,DMAX[d]); w.innerHTML='<span class="rolled">'+dieSVG(d,n,90,'spin')+'</span>'; tone(300+R(0,300),.04,'square',.02); if(++k>12){ clearInterval(iv); w.innerHTML='<span class="rolled">'+dieSVG(d,n,90)+'</span><div class="big">'+n+'!</div>'; setTimeout(function(){ cb(n); },900); } },90); }
 function numPad(min,max,d10,cb,title){ var cur='', w=document.createElement('div'); w.innerHTML=(title||'')+'<div style="display:inline-block;vertical-align:middle;max-width:300px;margin:0 10px"><span id="disp"></span><div class="msg" id="pmsg"></div></div><div class="pad" id="pad" style="vertical-align:middle"></div>'; $('ctrl').appendChild(w);
   function upd(){ if($('disp')) $('disp').textContent=cur||' '; }
   var pad=$('pad'); [1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].forEach(function(k,j){ if(j%3===0&&j) pad.appendChild(document.createElement('br')); var b=document.createElement('button'); b.type='button'; b.className='btn k '+(k==='OK'?'g':k==='⌫'?'r':'w'); b.textContent=k; tap(b,function(){ if(paused) return; ac();
-      if(k==='⌫') cur=cur.slice(0,-1); else if(k==='OK'){ if(!cur) return; var n=+cur; if(d10==='tens'&&(n%10||n>90)){ $('pmsg').textContent='Sul dado delle decine i numeri finiscono con lo 0: 00, 10, 20... fino a 90!'; tone(200,.2,'square',.04); cur=''; upd(); return; } if(d10===true&&n===0) n=10; if(n<min||n>max){ $('pmsg').textContent=max<=20?('Il dado arriva solo fino a '+max+': controlla bene!'):'Hmm, controlla il numero!'; tone(200,.2,'square',.04); cur=''; upd(); return; } cur=''; upd(); cb(n); return; }
+      if(k==='⌫') cur=cur.slice(0,-1); else if(k==='OK'){ if(!cur) return; var n=+cur; if(d10==='tens'&&(n%10||n>90)){ $('pmsg').textContent='Sul d100 i numeri finiscono con lo 0: 00, 10, 20... fino a 90! (se esce 00 scrivi 0)'; tone(200,.2,'square',.04); cur=''; upd(); return; } if(d10===true&&n===0) n=10; if(n<min||n>max){ $('pmsg').textContent=max<=20?('Il dado arriva solo fino a '+max+': controlla bene!'):'Hmm, controlla il numero!'; tone(200,.2,'square',.04); cur=''; upd(); return; } cur=''; upd(); cb(n); return; }
       else if(cur.length<3){ cur=(cur==='0'?'':cur)+k; tone(700,.04,'triangle',.03); }
       upd(); }); pad.appendChild(b); }); upd(); }
-function sumQ(vals,dice,cb){ var tot=0, tries=0; vals.forEach(function(v){ tot+=v; });
-  function ask(){ ctrl(''); var w=document.createElement('div'), h='<div style="margin:2px 0">'; dice.forEach(function(d,j){ h+='<span class="rolled">'+dieSVG(d,vals[j],54)+'</span>'; }); w.innerHTML=h+'</div><div class="eq">'+vals.join(' + ')+' = ?</div>'; $('ctrl').appendChild(w);
-    speak('Quanto fa '+vals.join(' più ')+'?');
-    numPad(0,999,false,function(n){ if(n===tot){ if(!tries){ G.stars++; hpStat(); } jingle([784,988,1175]); ctrl(''); var ok=document.createElement('div'); ok.innerHTML='<div class="eq">'+vals.join(' + ')+' = '+tot+' ✅</div><div style="font-size:20px">'+(tries?'Giusto!':'Bravissimo! +1 ⭐')+'</div>'; $('ctrl').appendChild(ok); speak(tries?'Giusto!':'Bravissimo!'); setTimeout(cb,1300); return; }
+function sumQ(vals,dice,cb){ var tot=TOT(vals,dice), tries=0, VS=vals.map(function(v,j){ return SV(v,dice[j]); });
+  function ask(){ ctrl(''); var w=document.createElement('div'), h='<div style="margin:2px 0">'; dice.forEach(function(d,j){ h+='<span class="rolled">'+dieSVG(d,vals[j],54)+'</span>'; }); w.innerHTML=h+'</div><div class="eq">'+VS.join(' + ')+' = ?</div>'; $('ctrl').appendChild(w);
+    speak('Quanto fa '+VS.join(' più ')+'?');
+    numPad(0,999,false,function(n){ if(n===tot){ if(!tries){ G.stars++; hpStat(); } jingle([784,988,1175]); ctrl(''); var ok=document.createElement('div'); ok.innerHTML='<div class="eq">'+VS.join(' + ')+' = '+tot+' ✅</div><div style="font-size:20px">'+(tries?'Giusto!':'Bravissimo! +1 ⭐')+'</div>'; $('ctrl').appendChild(ok); speak(tries?'Giusto!':'Bravissimo!'); setTimeout(cb,1300); return; }
       tries++; tone(200,.25,'sawtooth',.04);
-      if(tries===1&&dice.indexOf('d00')>=0&&vals.length===2){ var dz=vals[dice.indexOf('d00')], un=tot-dz; $('pmsg').innerHTML='Quasi! Il dado delle decine dice <b>'+dz+'</b>, l\'altro aggiunge <b>'+un+'</b>: '+dz+' e '+un+'...'; speak('Quasi! '+dz+' più '+un); }
+      if(tries===1&&PCT(dice)&&tot===100){ $('pmsg').innerHTML='Quasi! Regola speciale: quando escono <b>00</b> e <b>0</b> insieme, fa il numero più grande!'; speak('Quasi! Quando escono doppio zero e zero insieme, fa il numero più grande!'); }
+      else if(tries===1&&dice.indexOf('d00')>=0&&vals.length===2){ var dz=vals[dice.indexOf('d00')], un=tot-dz; $('pmsg').innerHTML='Quasi! Il d100 dice <b>'+SV(dz,'d00')+'</b>, l\'altro aggiunge <b>'+un+'</b>: '+dz+' e '+un+'...'; speak('Quasi! '+dz+' più '+un); }
       else if(tries===1){ var big=Math.max.apply(null,vals), rest=tot-big; $('pmsg').innerHTML='Quasi! Parti dal numero più grande, <b>'+big+'</b>, e conta avanti di <b>'+rest+'</b> sulle dita.'; speak('Quasi! Parti da '+big+' e conta avanti di '+rest); }
-      else { ctrl(''); var big2=Math.max.apply(null,vals), st=[], c=big2; for(var q=0;q<tot-big2;q++){ c++; st.push(c); } var w2=document.createElement('div'); w2.innerHTML='<div style="font-size:19px">Contiamo insieme: parti da <b>'+big2+'</b>...</div><div class="eq">'+big2+(st.length?' → '+st.join(' → '):'')+'</div><div class="eq">'+vals.join(' + ')+' = '+tot+'</div>'; $('ctrl').appendChild(w2); speak('Contiamo insieme: '+[big2].concat(st).join(', ')+'. Fa '+tot); btn('Ho capito! ▶','',cb); } },'');
+      else if(PCT(dice)&&tot===100){ ctrl(''); var w3=document.createElement('div'); w3.innerHTML='<div class="eq">00 + 0 = 100</div><div style="font-size:19px">Con il d100 e il d10, <b>00 e 0 insieme fanno 100</b>: il tiro più alto di tutti!</div>'; $('ctrl').appendChild(w3); speak('Doppio zero e zero insieme fanno cento: il tiro più alto di tutti!'); btn('Ho capito! ▶','',cb); }
+      else { ctrl(''); var big2=Math.max.apply(null,vals), st=[], c=big2; for(var q=0;q<tot-big2;q++){ c++; st.push(c); } var w2=document.createElement('div'); w2.innerHTML='<div style="font-size:19px">Contiamo insieme: parti da <b>'+big2+'</b>...</div><div class="eq">'+big2+(st.length?' → '+st.join(' → '):'')+'</div><div class="eq">'+VS.join(' + ')+' = '+tot+'</div>'; $('ctrl').appendChild(w2); speak('Contiamo insieme: '+[big2].concat(st).join(', ')+'. Fa '+tot); btn('Ho capito! ▶','',cb); } },'');
   }
   ask(); }
 function doubleQ(n,cb){ ctrl(''); var w=document.createElement('div'); w.innerHTML='<div style="font-size:19px">Colpo critico! Il danno vale il doppio.</div><div class="eq">Il doppio di '+n+' = '+n+' + '+n+' = ?</div>'; $('ctrl').appendChild(w); speak('Quanto fa il doppio di '+n+'?'); var tries=0;
   numPad(0,999,false,function(v){ if(v===n*2){ if(!tries){ G.stars++; hpStat(); } jingle([784,988,1175]); cb(n*2); return; } tries++; if(tries>=2){ $('pmsg').innerHTML='Era <b>'+(n*2)+'</b>: '+n+' + '+n+' = '+(n*2)+'.'; setTimeout(function(){ cb(n*2); },1800); } else $('pmsg').textContent='Quasi! Prova a fare '+n+' + '+n+'.'; },''); }
 
 // ---------- dadi posseduti ----------
-function diceSel(){ var h=''; DICE.forEach(function(d){ h+='<div class="dsel parch'+(OWN[d]?'':' no')+'" data-d="'+d+'">'+dieSVG(d,null,80)+'<div style="font-size:18px;font-weight:700">'+(d==='d00'?'d10 decine':d)+'</div><div style="font-size:14px">'+(OWN[d]?'✔ Ce l\'ho':'Non ancora')+'</div></div>'; });
+function diceSel(){ var h=''; DICE.forEach(function(d){ h+='<div class="dsel parch'+(OWN[d]?'':' no')+'" data-d="'+d+'">'+dieSVG(d,null,80)+'<div style="font-size:18px;font-weight:700">'+(d==='d00'?'d100':d)+'</div><div style="font-size:14px">'+(OWN[d]?'✔ Ce l\'ho':'Non ancora')+'</div></div>'; });
   $('dlist').innerHTML=h; [].forEach.call(document.querySelectorAll('.dsel'),function(el){ tap(el,function(){ var d=el.getAttribute('data-d'); OWN[d]=OWN[d]?0:1; S(DKEY,OWN); if(OWN[d]) jingle([660,880]); diceSel(); }); }); show('diceSel'); }
 
 // ---------- comandi ----------
