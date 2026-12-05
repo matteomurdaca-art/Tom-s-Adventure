@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# v109 c92e0b5070
+# v110 59b94172b6
 
 CACHE:
 ./
@@ -13,6 +13,7 @@ giochi/calcio.html
 giochi/casa.html
 giochi/chalk.html
 giochi/corsa.html
+giochi/cubetti.html
 giochi/dadi.html
 giochi/draghetto.html
 giochi/ember.html
