@@ -26,9 +26,9 @@ canvas{display:block;position:absolute;left:0;top:0}
 #hearts{position:absolute;left:0;bottom:22px;font-size:18px;letter-spacing:-1px}
 #food{position:absolute;right:0;bottom:22px;font-size:18px;letter-spacing:-1px;text-align:right}
 #air{position:absolute;right:0;bottom:0;font-size:16px}
-#hot{position:absolute;left:50%;bottom:8px;margin-left:-230px;width:460px;height:56px;background:rgba(0,0,0,.45);border:3px solid #222;white-space:nowrap}
-.sl{display:inline-block;position:relative;width:50px;height:50px;border:2px solid #777;margin:0;vertical-align:top;background:rgba(140,140,140,.35)}
-.sl img{position:absolute;left:5px;top:5px;width:36px;height:36px;image-rendering:pixelated;image-rendering:-webkit-optimize-contrast}
+#hot{position:absolute;left:50%;bottom:8px;margin-left:-245px;width:490px;height:60px;z-index:3;background:rgba(0,0,0,.45);border:3px solid #222;white-space:nowrap}
+.sl{display:inline-block;position:relative;width:54px;height:54px;border:2px solid #777;margin:0;vertical-align:top;background:rgba(140,140,140,.35)}
+.sl img{position:absolute;left:6px;top:6px;width:38px;height:38px;pointer-events:none;image-rendering:pixelated;image-rendering:-webkit-optimize-contrast}
 .sl .n{position:absolute;right:2px;bottom:0;font:bold 15px "Courier New",monospace;text-shadow:2px 2px 0 #000}
 .sl.sel{border:3px solid #fff;box-shadow:0 0 0 2px #000}
 #pad{position:absolute;left:14px;bottom:14px;width:180px;height:180px}
@@ -53,6 +53,7 @@ canvas{display:block;position:absolute;left:0;top:0}
 .rc img{width:30px;height:30px;vertical-align:middle;image-rendering:pixelated}
 .rc .ing img{width:20px;height:20px}
 .tabs .b{font-size:15px;padding:6px 10px}
+@media (max-width:900px){ #pad{bottom:84px} #btnR{bottom:84px} #bars{bottom:80px} }
 #load{position:absolute;left:0;top:0;right:0;bottom:0;background:#3a2a1a;text-align:center;padding-top:30vh;font-size:22px}
 #hurt{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(255,0,0,.35);pointer-events:none;opacity:0;-webkit-transition:opacity .3s;transition:opacity .3s}
 #sleepOv{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;-webkit-transition:opacity 1s;transition:opacity 1s}
@@ -717,7 +718,8 @@ holdBtn($('bJump'),function(){ var n=Date.now(); if(MODE==='crea'&&n-LASTJ<420){
 holdBtn($('bDown'),function(){ DOWNH=true; },function(){ DOWNH=false; });
 // ---------------- UI ----------------
 function hotbarUI(){ var h=''; for(var i=0;i<9;i++){ var s=INV[i]; h+='<div class="sl'+(i===SEL?' sel':'')+'" data-i="'+i+'">'+(s?'<img src="'+ICON(s.id)+'">'+(s.n>1?'<span class="n">'+s.n+'</span>':''):'')+'</div>'; } var hb=$('hot'); hb.innerHTML=h;
-  [].forEach.call(hb.querySelectorAll('.sl'),function(el){ tap(el,function(){ SEL=+el.getAttribute('data-i'); hotbarUI(); var s=INV[SEL]; if(s) msg(NAME(s.id),1200); }); }); }
+  [].forEach.call(hb.querySelectorAll('.sl'),function(el){ var pick=function(e){ if(e){ e.preventDefault(); e.stopPropagation(); } SEL=+el.getAttribute('data-i'); hotbarUI(); var s=INV[SEL]; msg(s?'In mano: '+NAME(s.id):'Mano vuota',1200); };
+    el.addEventListener('touchstart',function(e){ TAP_T=Date.now(); pick(e); },false); el.addEventListener('mousedown',function(e){ if(Date.now()-TAP_T<800) return; pick(e); },false); }); }
 var STATK=''; function statsUI(){ var surv=MODE==='sopr'; var k=surv+'|'+PL.hp+'|'+PL.food+'|'+PL.air; if(k===STATK) return; STATK=k; $('bars').style.display=surv?'block':'none'; if(!surv) return; var h='', f='';
   for(var i=0;i<10;i++){ var v=PL.hp-i*2; h+='<span style="color:'+(v>=2?'#ff3a3a':v===1?'#ff9a9a':'#444')+'">♥</span>'; var w=PL.food-(9-i)*2; f+='<span style="color:'+(w>=2?'#d8883a':w===1?'#f0c090':'#444')+'">●</span>'; }
   $('hearts').innerHTML=h; $('food').innerHTML=f; var head=inWater(PL.x,PL.y+EYE,PL.z); $('air').innerHTML=head||PL.air<10?new Array(Math.max(0,PL.air)+1).join('<span style="color:#7ac8ff">o</span>'):''; }
@@ -729,7 +731,7 @@ function closeInv(){ $('inv').hidden=true; PAUSED=false; hotbarUI(); }
 function slotH(i,s,extra){ return '<div class="sl'+(i===INVSEL?' sel':'')+'" data-i="'+i+'" '+(extra||'')+'>'+(s?'<img src="'+ICON(s.id)+'">'+(s.n>1?'<span class="n">'+s.n+'</span>':''):'')+'</div>'; }
 function hasIng(r){ for(var i=0;i<r.i.length;i++) if(countItem(r.i[i][0])<r.i[i][1]) return false; if(r.st===2&&!FUEL.some(function(f){ return countItem(f)>0; })) return false; return true; }
 function invUI(){ var e=$('inv'), h='<div class="box"><div class="tabs">'+(MODE==='crea'?'<span class="b'+(INVTAB==='blocchi'?' on':'')+'" data-t="blocchi">📦 Tutti i blocchi</span>':'')+'<span class="b'+(INVTAB==='zaino'?' on':'')+'" data-t="zaino">🎒 Zaino</span><span class="b'+(INVTAB==='crea'?' on':'')+'" data-t="crea">🔨 Costruisci</span><span class="b r" id="invX" style="float:right">✖ Chiudi</span></div>';
-  if(INVTAB==='zaino'){ h+='<h2>Zaino</h2><p style="margin:2px 0 8px;font-size:14px">Tocca un oggetto e poi un\'altra casella per spostarlo. La prima riga è la barra in basso.</p><div class="grid">'; for(var i=0;i<36;i++){ h+=slotH(i,INV[i],i<9?'style="border-color:#ffe14a"':''); if(i%9===8) h+='<br>'; } h+='</div>'; if(MODE==='crea') h+='<span class="b r" id="invDel" style="font-size:14px">✖ Svuota casella scelta</span>'; }
+  if(INVTAB==='zaino'){ h+='<h2>Zaino</h2><p style="margin:2px 0 8px;font-size:14px">Tocca un oggetto dello zaino per prenderlo in mano. Tocca una casella della prima riga (la barra in basso) per scegliere quella.</p><div class="grid">'; for(var i=0;i<36;i++){ h+=slotH(i,INV[i],i<9?'style="border-color:#ffe14a"':''); if(i%9===8) h+='<br>'; } h+='</div>'; if(MODE==='crea') h+='<span class="b r" id="invDel" style="font-size:14px">✖ Svuota casella scelta</span>'; }
   else if(INVTAB==='blocchi'){ h+='<h2>Tutti i blocchi e gli oggetti</h2><p style="margin:2px 0 8px;font-size:14px">Tocca: va nella casella scelta della barra ('+(SEL+1)+').</p><div class="grid">'; var all=[]; for(var b=1;b<NB;b++) if(b!==11&&b!==9&&!B[b].door) all.push(b); for(var k in IT) all.push(+k); all.forEach(function(id){ h+='<div class="sl" data-p="'+id+'"><img src="'+ICON(id)+'"></div>'; }); h+='</div>'; }
   else { h+='<h2>Costruisci</h2><p style="margin:2px 0 8px;font-size:14px">'+(STN.tav?'✅ Tavolo da lavoro vicino':'❌ Nessun tavolo da lavoro vicino')+' · '+(STN.forn?'✅ Fornace vicina':'❌ Nessuna fornace vicina')+'</p>';
     RC.forEach(function(r,ri){ var okSt=r.st===0||(r.st===1&&STN.tav)||(r.st===2&&STN.forn), ok=okSt&&(MODE==='crea'||hasIng(r)), ing='';
@@ -739,7 +741,7 @@ function invUI(){ var e=$('inv'), h='<div class="box"><div class="tabs">'+(MODE=
   [].forEach.call(e.querySelectorAll('[data-t]'),function(el){ tap(el,function(){ INVTAB=el.getAttribute('data-t'); INVSEL=-1; invUI(); }); });
   tap($('invX'),closeInv);
   if($('invDel')) tap($('invDel'),function(){ if(INVSEL>=0){ INV[INVSEL]=null; INVSEL=-1; invUI(); } });
-  [].forEach.call(e.querySelectorAll('.grid .sl[data-i]'),function(el){ tap(el,function(){ var i=+el.getAttribute('data-i'); if(INVSEL<0){ if(INV[i]){ INVSEL=i; } } else { if(INVSEL!==i){ var a=INV[INVSEL], b2=INV[i]; if(b2&&a&&a.id===b2.id&&b2.n<STACK(a.id)){ var k=Math.min(a.n,STACK(a.id)-b2.n); b2.n+=k; a.n-=k; if(!a.n) INV[INVSEL]=null; } else { INV[INVSEL]=b2; INV[i]=a; } } INVSEL=-1; } invUI(); }); });
+  [].forEach.call(e.querySelectorAll('.grid .sl[data-i]'),function(el){ tap(el,function(){ var i=+el.getAttribute('data-i'); if(INVSEL<0&&i<9){ SEL=i; hotbarUI(); msg(INV[i]?'In mano: '+NAME(INV[i].id):'Mano vuota',1200); INVSEL=-1; invUI(); return; } if(INVSEL<0&&INV[i]){ var a0=INV[SEL]; INV[SEL]=INV[i]; INV[i]=a0; hotbarUI(); msg('In mano: '+NAME(INV[SEL].id),1400); invUI(); return; } if(INVSEL<0){ if(INV[i]){ INVSEL=i; } } else { if(INVSEL!==i){ var a=INV[INVSEL], b2=INV[i]; if(b2&&a&&a.id===b2.id&&b2.n<STACK(a.id)){ var k=Math.min(a.n,STACK(a.id)-b2.n); b2.n+=k; a.n-=k; if(!a.n) INV[INVSEL]=null; } else { INV[INVSEL]=b2; INV[i]=a; } } INVSEL=-1; } invUI(); }); });
   [].forEach.call(e.querySelectorAll('[data-p]'),function(el){ tap(el,function(){ var id=+el.getAttribute('data-p'); INV[SEL]={id:id,n:STACK(id)}; sfx('crea'); hotbarUI(); msg(NAME(id)+' nella casella '+(SEL+1),1300); }); });
   [].forEach.call(e.querySelectorAll('[data-r]'),function(el){ tap(el,function(){ var r=RC[+el.getAttribute('data-r')], okSt=r.st===0||(r.st===1&&STN.tav)||(r.st===2&&STN.forn); if(!okSt){ msg(r.st===1?'Serve un tavolo da lavoro vicino!':'Serve una fornace vicina!'); return; }
       if(MODE!=='crea'){ if(!hasIng(r)){ msg('Ti mancano dei materiali'); return; } r.i.forEach(function(q){ takeItem(q[0],q[1]); }); if(r.st===2){ for(var f=0;f<FUEL.length;f++) if(countItem(FUEL[f])>0){ takeItem(FUEL[f],1); break; } } }
