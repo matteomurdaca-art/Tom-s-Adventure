@@ -542,8 +542,9 @@ function isNight(){ return TIME>.76||TIME<.22; }
 var SPT=0;
 function mobTick(dt){ SPT+=dt; if(SPT>2){ SPT=0; var animals=MOBS.filter(function(m){ return !MT[m.k].bad||MT[m.k].wild; }).length, bad=MOBS.length-animals;
     villageMobs();
-    if(animals<14){ var ks=['mucca','maiale','gallina','pecora','leone','tigre','gorilla','unicorno','serpente'], x=4+Math.random()*(WX-8), z=4+Math.random()*(WZ-8), dd=Math.abs(x-PL.x)+Math.abs(z-PL.z); if(dd>20&&get(Math.floor(x),surfaceY(Math.floor(x),Math.floor(z)),Math.floor(z))===1) spawnMob(ks[Math.floor(Math.random()*ks.length)],x,z); }
-    if(MODE==='sopr'&&!PEACE&&isNight()&&bad<8){ var a=Math.random()*6.28, r=14+Math.random()*10, x2=clamp(PL.x+Math.cos(a)*r,2,WX-2), z2=clamp(PL.z+Math.sin(a)*r,2,WZ-2); var rr=Math.random(); spawnMob(rr<.08?'drago':rr<.2?'troll':rr<.6?'zombie':'ragno',x2,z2); } }
+    for(var at=0;at<4;at++){ var ang=Math.random()*6.28, rad=12+Math.random()*12, sx=clamp(PL.x+Math.cos(ang)*rad,2,WX-2), sz=clamp(PL.z+Math.sin(ang)*rad,2,WZ-2), fx=Math.floor(sx), fz=Math.floor(sz), gy=surfaceY(fx,fz);
+      if(animals<24&&get(fx,gy,fz)===1){ var wild=Math.random()<.5, WILD=['leone','tigre','gorilla','unicorno','serpente'], TAME=['mucca','maiale','gallina','pecora']; spawnMob(wild?WILD[Math.floor(Math.random()*WILD.length)]:TAME[Math.floor(Math.random()*TAME.length)],sx,sz); animals++; }
+      if(MODE==='sopr'&&!PEACE&&isNight()&&bad<14){ var nd=MOBS.filter(function(m){ return m.k==='drago'; }).length, nt=MOBS.filter(function(m){ return m.k==='troll'; }).length, rr=Math.random(); var hk=rr<.15&&nd<4?'drago':rr<.3&&nt<4?'troll':rr<.7?'zombie':'ragno'; if(spawnMob(hk,sx,sz)) bad++; } } }
   for(var i=MOBS.length-1;i>=0;i--){ var m=MOBS[i], M=MT[m.k]; m.t+=dt; m.hurt=Math.max(0,m.hurt-dt); m.atk=Math.max(0,m.atk-dt);
     if(M.bad&&!M.wild&&(!isNight()||MODE!=='sopr'||PEACE)&&HM[Math.floor(m.x)+Math.floor(m.z)*WX]<=m.y){ if(Math.random()<dt*.5){ MOBS.splice(i,1); continue; } }
     var dx=PL.x-m.x, dz=PL.z-m.z, dist=Math.sqrt(dx*dx+dz*dz), tvx=0, tvz=0;
