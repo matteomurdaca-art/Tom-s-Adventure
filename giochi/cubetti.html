@@ -234,6 +234,23 @@ function genAtlas(){
   noiseT(73,'#f4f4f4',.08,73); face(72,'#f4f4f4',[20,20,20]); for(var y=9;y<12;y++) for(var x=6;x<10;x++) px(72,x,y,[250,170,40]); for(var y=12;y<15;y++) for(var x=7;x<9;x++) px(72,x,y,[220,40,40]);
   noiseT(75,'#e8e8e4',.12,75); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(hash(x,y,75,3)<.2) px(75,x,y,[250,250,250]); face(74,'#d8c8b0',[20,20,20],[120,80,70]); for(var y=0;y<4;y++) for(var x=0;x<16;x++) px(74,x,y,[240,240,236]);
   noiseT(77,'#2a2424',.15,77); face(76,'#2a2424',[220,30,30]); px(76,6,6,[220,30,30]); px(76,9,6,[220,30,30]); px(76,7,9,[220,30,30]); px(76,8,9,[220,30,30]);
+  // animali selvatici e creature fantastiche (tile 92-108)
+  noiseT(92,'#d9a040',.1,92); face(92,'#d9a040',[40,25,10],[120,60,30]); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if((x<2||x>13)&&hash(x,y,92,5)<.5) px(92,x,y,[160,90,30]);
+  noiseT(93,'#c88a30',.12,93);
+  noiseT(94,'#f08a20',.08,94); face(94,'#f08a20',[20,20,20],[250,240,220]); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(((x+y*3)%7)===0) px(94,x,y,[30,20,10]);
+  noiseT(95,'#f08a20',.08,95); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(((x*2+y)%6)===0) px(95,x,y,[30,20,10]);
+  face(96,'#2a2420',[240,240,230],[90,70,60]); noiseT(97,'#3a3028',.15,97);
+  noiseT(98,'#4a9a3a',.08,98); face(98,'#4a9a3a',[250,220,40],[200,40,40]); px(98,7,12,[200,40,40]); px(98,8,12,[200,40,40]);
+  noiseT(99,'#3a7a2a',.1,99); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(((x+(y>>1)*2)%4)===0&&y%2===0) px(99,x,y,[120,190,80]);
+  noiseT(100,'#c02020',.08,100); face(100,'#c02020',[250,220,40],[240,200,60]); px(100,4,11,[250,250,240]); px(100,11,11,[250,250,240]);
+  noiseT(101,'#2a8a4a',.1,101); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(((x+y)%5)===0) px(101,x,y,[230,190,60]);
+  noiseT(102,'#8a1010',.15,102); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(hash(x,y,102,9)<.12) px(102,x,y,[200,60,40]);
+  noiseT(103,'#f4f0f8',.05,103); face(103,'#f4f0f8',[60,60,120],[230,130,160]); px(103,7,1,[200,160,240]); px(103,8,1,[200,160,240]);
+  noiseT(104,'#f4f0f8',.05,104); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(y<4&&hash(x,y,104,2)<.5) px(104,x,y,[200,160,240]);
+  noiseT(105,'#f0d060',.05,105); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(x<6||x>9) px(105,x,y,[120,90,40]);
+  noiseT(106,'#6a8a5a',.12,106); face(106,'#6a8a5a',[240,200,40],[240,240,220]); px(106,6,12,[240,240,220]); px(106,9,12,[240,240,220]);
+  noiseT(107,'#6a8a5a',.14,107);
+  noiseT(108,'#5a3a20',.15,108);
   function door(t,top){ noiseT(t,'#a07a46',.12,t); for(var y=0;y<16;y++) for(var x=0;x<16;x++){ if(x===0||x===15||y===0||y===15) px(t,x,y,[110,80,40]); } if(top){ for(var y=3;y<8;y++) for(var x=3;x<13;x++) px(t,x,y,(x===7||x===8)?[110,80,40]:[170,210,230]); } else { px(t,12,4,[60,60,60]); px(t,12,5,[60,60,60]); for(var y=9;y<14;y++) for(var x=3;x<13;x++) if(x===3||x===12||y===9||y===13) px(t,x,y,[120,90,50]); } }
   door(81,0); door(82,1);
   noiseT(83,'#a87a3a',.12,83); for(var x=0;x<16;x++){ px(83,x,0,[90,60,30]); px(83,x,15,[90,60,30]); px(83,0,x,[90,60,30]); px(83,15,x,[90,60,30]); }
@@ -511,15 +528,22 @@ var MT={
  pecora:{n:'Pecora',w:.45,h:1.2,hp:8,sp:1.1,drop:[[20,1,2]],parts:'quad',t:{face:74,body:75},sc:[1,.95,1]},
  zombie:{n:'Zombi',w:.3,h:1.85,hp:12,sp:1.6,drop:[[128,0,2]],parts:'hum',bad:1,dmg:2,t:{face:64,skin:65,shirt:66,pants:67}},
  abitante:{n:'Abitante',w:.3,h:1.9,hp:20,sp:.8,drop:[],parts:'hum',vil:1,t:{face:87,skin:87,shirt:86,pants:86}},
- ragno:{n:'Ragno',w:.6,h:.8,hp:10,sp:2.2,drop:[[129,0,2]],parts:'spider',bad:1,dmg:2,t:{face:76,body:77}}};
+ ragno:{n:'Ragno',w:.6,h:.8,hp:10,sp:2.2,drop:[[129,0,2]],parts:'spider',bad:1,dmg:2,t:{face:76,body:77}},
+ leone:{n:'Leone',w:.5,h:1.1,hp:12,sp:1.3,drop:[],parts:'quad',t:{face:92,body:93},sc:[1.1,1.15,1.1]},
+ tigre:{n:'Tigre',w:.5,h:1.1,hp:12,sp:1.5,drop:[],parts:'quad',t:{face:94,body:95},sc:[1.1,1.1,1.15]},
+ gorilla:{n:'Gorilla',w:.55,h:1.5,hp:20,sp:.9,drop:[],parts:'quad',t:{face:96,body:97},sc:[1.25,1.45,1.1]},
+ serpente:{n:'Serpente',w:.3,h:.3,hp:6,sp:.9,drop:[[129,0,2]],parts:'serpe',t:{face:98,body:99}},
+ unicorno:{n:'Unicorno',w:.5,h:1.4,hp:14,sp:1.4,drop:[],parts:'quad',horn:1,t:{face:103,body:104,horn:105},sc:[1.05,1.2,1.05]},
+ drago:{n:'Drago',w:1.2,h:2,hp:60,sp:1.6,drop:[[135,1,2]],parts:'drago',bad:1,dmg:3,t:{face:100,body:101,wing:102},sc:[1.6,1.6,1.6]},
+ troll:{n:'Troll gigante',w:.9,h:3.2,hp:45,sp:.7,drop:[[135,0,1]],parts:'troll',bad:1,dmg:2,t:{face:106,skin:107,cloth:108},sc:[1.7,1.7,1.7]}};
 function spawnMob(k,x,z){ var y=surfaceY(Math.floor(x),Math.floor(z)); if(get(Math.floor(x),y,Math.floor(z))===9) return null; var m={k:k,x:x,y:y+1,z:z,vx:0,vy:0,vz:0,yaw:Math.random()*6.28,hp:MT[k].hp,t:0,walk:0,hurt:0,think:0,atk:0}; MOBS.push(m); return m; }
 function killMob(m){ MOBS.splice(MOBS.indexOf(m),1); sfx('puf'); if(MODE==='sopr') MT[m.k].drop.forEach(function(d){ var n=d[1]+Math.floor(Math.random()*(d[2]-d[1]+1)); if(n>0) giveItem(d[0],n); }); }
 function isNight(){ return TIME>.76||TIME<.22; }
 var SPT=0;
 function mobTick(dt){ SPT+=dt; if(SPT>2){ SPT=0; var animals=MOBS.filter(function(m){ return !MT[m.k].bad; }).length, bad=MOBS.length-animals;
     villageMobs();
-    if(animals<14){ var ks=['mucca','maiale','gallina','pecora'], x=4+Math.random()*(WX-8), z=4+Math.random()*(WZ-8), dd=Math.abs(x-PL.x)+Math.abs(z-PL.z); if(dd>20&&get(Math.floor(x),surfaceY(Math.floor(x),Math.floor(z)),Math.floor(z))===1) spawnMob(ks[Math.floor(Math.random()*4)],x,z); }
-    if(MODE==='sopr'&&!PEACE&&isNight()&&bad<6){ var a=Math.random()*6.28, r=14+Math.random()*10, x2=clamp(PL.x+Math.cos(a)*r,2,WX-2), z2=clamp(PL.z+Math.sin(a)*r,2,WZ-2); spawnMob(Math.random()<.65?'zombie':'ragno',x2,z2); } }
+    if(animals<14){ var ks=['mucca','maiale','gallina','pecora','leone','tigre','gorilla','unicorno','serpente'], x=4+Math.random()*(WX-8), z=4+Math.random()*(WZ-8), dd=Math.abs(x-PL.x)+Math.abs(z-PL.z); if(dd>20&&get(Math.floor(x),surfaceY(Math.floor(x),Math.floor(z)),Math.floor(z))===1) spawnMob(ks[Math.floor(Math.random()*ks.length)],x,z); }
+    if(MODE==='sopr'&&!PEACE&&isNight()&&bad<6){ var a=Math.random()*6.28, r=14+Math.random()*10, x2=clamp(PL.x+Math.cos(a)*r,2,WX-2), z2=clamp(PL.z+Math.sin(a)*r,2,WZ-2); var rr=Math.random(); spawnMob(rr<.02?'drago':rr<.06?'troll':rr<.55?'zombie':'ragno',x2,z2); } }
   for(var i=MOBS.length-1;i>=0;i--){ var m=MOBS[i], M=MT[m.k]; m.t+=dt; m.hurt=Math.max(0,m.hurt-dt); m.atk=Math.max(0,m.atk-dt);
     if(M.bad&&(!isNight()||MODE!=='sopr'||PEACE)&&HM[Math.floor(m.x)+Math.floor(m.z)*WX]<=m.y){ if(Math.random()<dt*.5){ MOBS.splice(i,1); continue; } }
     var dx=PL.x-m.x, dz=PL.z-m.z, dist=Math.sqrt(dx*dx+dz*dz), tvx=0, tvz=0;
@@ -537,6 +561,7 @@ function drawMob(m){ var M=MT[m.k], l=mobLight(m), y=m.y, yaw=m.yaw, sw=Math.sin
   if(M.parts==='quad'){ var bw=.6*sc[0], bh=.55*sc[1], bl=1.0*sc[2], lh=.55*sc[1];
     var b=P(0,0); dbox(b[0],y+lh+bh/2,b[1],bw,bh,bl,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l);
     var hp=P(0,bl/2+.15); dbox(hp[0],y+lh+bh*.9,hp[1],.45*sc[0],.45*sc[1],.35,yaw,[T.body,T.body,T.body,T.body,T.face,T.body],l);
+    if(M.horn){ var hn=P(0,bl/2+.15); dbox(hn[0],y+lh+bh*.9+.42*sc[1],hn[1],.1,.4,.1,yaw,[T.horn,T.horn,T.horn,T.horn,T.horn,T.horn],l*1.1); }
     [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(q,i){ var lp=P(q[0]*bw*.32,q[1]*bl*.36); dbox(lp[0],y+lh/2,lp[1],.18,lh,.18,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l*.85,(i%3===0?sw:-sw)*.6,y+lh); }); }
   else if(M.parts==='bird'){ var b2=P(0,0); dbox(b2[0],y+.38,b2[1],.32,.32,.42,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l); var h2=P(0,.24); dbox(h2[0],y+.62,h2[1],.22,.26,.2,yaw,[T.body,T.body,T.body,T.body,T.face,T.body],l);
     [[-1],[1]].forEach(function(q,i){ var lp=P(q[0]*.08,0); dbox(lp[0],y+.11,lp[1],.05,.22,.05,yaw,[T.face,T.face,T.face,T.face,T.face,T.face],l,(i?sw:-sw)*.7,y+.22); }); }
@@ -545,7 +570,18 @@ function drawMob(m){ var M=MT[m.k], l=mobLight(m), y=m.y, yaw=m.yaw, sw=Math.sin
     [-1,1].forEach(function(q,i){ var lp=P(q*.13,0); dbox(lp[0],y+.39,lp[1],.22,.78,.24,yaw,[T.pants,T.pants,T.pants,T.pants,T.pants,T.pants],l*.9,(i?sw:-sw),y+.78);
       var ap=P(q*.36,.0); dbox(ap[0],y+1.12,ap[1],.2,.66,.2,yaw,[T.skin,T.skin,T.skin,T.skin,T.skin,T.skin],l,(M.vil?-.7:-1.45)+(i?sw:-sw)*.15,y+1.4); }); }
   else if(M.parts==='spider'){ var sb=P(0,-.25); dbox(sb[0],y+.45,sb[1],.8,.55,.8,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l); var sh2=P(0,.35); dbox(sh2[0],y+.42,sh2[1],.55,.45,.45,yaw,[T.body,T.body,T.body,T.body,T.face,T.body],l);
-    for(var k=0;k<4;k++) [-1,1].forEach(function(q){ var lp=P(q*.6,.25-k*.22); dbox(lp[0],y+.35,lp[1],.75,.08,.08,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l*.8,Math.sin(m.ang*3+k)*.3*q,y+.35); }); } }
+    for(var k=0;k<4;k++) [-1,1].forEach(function(q){ var lp=P(q*.6,.25-k*.22); dbox(lp[0],y+.35,lp[1],.75,.08,.08,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l*.8,Math.sin(m.ang*3+k)*.3*q,y+.35); }); }
+  else if(M.parts==='serpe'){ for(var s=0;s<8;s++){ var sg=P(Math.sin(m.t*5-s*.8)*.14,-s*.2), sz=s===0?.34:Math.max(.12,.28-s*.02), tl=s===0?[T.body,T.body,T.body,T.body,T.face,T.body]:[T.body,T.body,T.body,T.body,T.body,T.body]; dbox(sg[0],y+.2,sg[1],sz,sz,.24,yaw,tl,l); } }
+  else if(M.parts==='drago'){ var G=sc[0], W=T.wing, bd=P(0,0); dbox(bd[0],y+1.3*G,bd[1],.75*G,.7*G,1.3*G,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l);
+    var nk=P(0,.75*G); dbox(nk[0],y+1.65*G,nk[1],.4*G,.55*G,.4*G,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l);
+    var hd2=P(0,.95*G); dbox(hd2[0],y+1.85*G,hd2[1],.55*G,.5*G,.6*G,yaw,[T.body,T.body,T.body,T.body,T.face,T.body],l);
+    [-1,1].forEach(function(q,i){ var wp=P(q*.55*G,-.1*G); dbox(wp[0],y+1.5*G,wp[1],.1*G,1.0*G,1.2*G,yaw,[W,W,W,W,W,W],l*.9,(i?sw:-sw)*1.2+.3*sw,y+1.5*G); var lg=P(q*.35*G,.4*G); dbox(lg[0],y+.4*G,lg[1],.3*G,.8*G,.3*G,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l*.85,(i?sw:-sw)*.4,y+.8*G); });
+    for(var t2=0;t2<4;t2++){ var tp=P(0,-.9*G-t2*.3*G); dbox(tp[0],y+1.2*G-t2*.1*G,tp[1],(.45-t2*.08)*G,(.4-t2*.07)*G,.35*G,yaw,[T.body,T.body,T.body,T.body,T.body,T.body],l*.9); } }
+  else if(M.parts==='troll'){ var G2=sc[0], tb2=P(0,0), sk=T.skin, cl=T.cloth; dbox(tb2[0],y+1.1*G2,tb2[1],.5*G2,.65*G2,.28*G2,yaw,[sk,sk,sk,sk,sk,sk],l);
+    dbox(tb2[0],y+.8*G2,tb2[1],.55*G2,.3*G2,.32*G2,yaw,[cl,cl,cl,cl,cl,cl],l);
+    var hh2=P(0,0); dbox(hh2[0],y+1.65*G2,hh2[1],.48*G2,.48*G2,.48*G2,yaw,[sk,sk,sk,sk,T.face,sk],l);
+    [-1,1].forEach(function(q,i){ var lp2=P(q*.13*G2,0); dbox(lp2[0],y+.39*G2,lp2[1],.22*G2,.78*G2,.24*G2,yaw,[sk,sk,sk,sk,sk,sk],l*.9,(i?sw:-sw)*.6,y+.78*G2);
+      var ap2=P(q*.36*G2,0); dbox(ap2[0],y+1.12*G2,ap2[1],.2*G2,.66*G2,.2*G2,yaw,[sk,sk,sk,sk,sk,sk],l,-1.45+(i?sw:-sw)*.15,y+1.4*G2); }); } }
 // ---------------- FASE 2: porte, bauli, villaggio, pesca, missioni ----------------
 var CHESTS={}, STAT=null, MISSI=0, FISH=null, VILLAGE=null;
 function newStat(){ return {mined:{},crafted:{},placed:{},ate:0,slept:0,talk:0,fish:0,trade:0}; }
