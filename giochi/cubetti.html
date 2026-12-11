@@ -161,6 +161,7 @@ itm(133,{n:'Pesce crudo',ic:'fish',c:'#7ab0d8',food:2});
 itm(134,{n:'Pesce cotto',ic:'fish',c:'#c8884a',food:6});
 itm(135,{n:'Smeraldo',ic:'gem',c:'#3ad86a'});
 itm(136,{n:'Torta',ic:'bread',c:'#f4e8d8',food:10});
+itm(137,{n:'Serpente',ic:'snake',c:'#4a9a3a'});
 function NAME(id){ return id<NB?B[id].n:IT[id]?IT[id].n:'?'; }
 function STACK(id){ return id>=100&&IT[id]&&IT[id].st?1:64; }
 // ---------------- RICETTE ----------------
@@ -237,8 +238,10 @@ function genAtlas(){
   // animali selvatici e creature fantastiche (tile 92-108)
   noiseT(92,'#d9a040',.1,92); face(92,'#d9a040',[40,25,10],[120,60,30]); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if((x<2||x>13)&&hash(x,y,92,5)<.5) px(92,x,y,[160,90,30]);
   noiseT(93,'#c88a30',.12,93);
-  noiseT(94,'#f08a20',.08,94); face(94,'#f08a20',[20,20,20],[250,240,220]); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(((x+y*3)%7)===0) px(94,x,y,[30,20,10]);
-  noiseT(95,'#f08a20',.08,95); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(((x*2+y)%6)===0) px(95,x,y,[30,20,10]);
+  noiseT(94,'#f08a20',.06,94); face(94,'#f08a20',[20,20,20],[60,30,20]);
+  for(var y=0;y<16;y++) for(var x=0;x<16;x++){ if(y>=9&&x>=4&&x<=11&&!(x===4&&y===15)) px(94,x,y,[250,240,225]); if(y<=2&&x>=6&&x<=9&&!(x===7&&y===0)) px(94,x,y,[30,20,10]); if((x===1||x===2||x===13||x===14)&&y>=6&&y<=8) px(94,x,y,[30,20,10]); }
+  px(94,7,9,[230,120,130]); px(94,8,9,[230,120,130]);
+  noiseT(95,'#f08a20',.06,95); for(var y=0;y<16;y++) for(var x=0;x<16;x++){ if(y>=12) px(95,x,y,[250,240,225]); else if((x%4===1||x%4===2)&&y<11&&hash(x,y,95,3)>.2) px(95,x,y,[30,20,10]); }
   face(96,'#2a2420',[240,240,230],[90,70,60]); noiseT(97,'#3a3028',.15,97);
   noiseT(98,'#4a9a3a',.08,98); face(98,'#4a9a3a',[250,220,40],[200,40,40]); px(98,7,12,[200,40,40]); px(98,8,12,[200,40,40]);
   noiseT(99,'#3a7a2a',.1,99); for(var y=0;y<16;y++) for(var x=0;x<16;x++) if(((x+(y>>1)*2)%4)===0&&y%2===0) px(99,x,y,[120,190,80]);
@@ -289,6 +292,7 @@ var PAT={
  string:['................','................','..w.............','...w............','....w...........','....w...........','.....w..........','......ww........','........w.......','.........w......','.........w......','..........w.....','...........ww...','.............w..','................','................'],
   door:['................','....dddddddd....','....dmmmmmmd....','....dmwwwwmd....','....dmwwwwmd....','....dmmmmmmd....','....dmmmmmmd....','....dmmmmmmd....','....dmmmmmkd....','....dmmmmmmd....','....dmmmmmmd....','....dmmmmmmd....','....dmmmmmmd....','....dddddddd....','................','................'],
  rod:['...............h','..............h.','.............h..','............h..w','...........h...w','..........h....w','.........h.....w','........h......w','.......h.......w','......h........k','.....h..........','....h...........','...h............','..h.............','.h..............','................'],
+  snake:['................','................','.....dddd.......','...ddmmmmd......','..dmmkmmmmd.....','..dmmmmmmmd.....','...ddmmmmmmd....','.....dmmmmmmd...','......dmmmmmmd..','.......ddmmmd...','..........dd....','................','................','................','................','................'],
  fish:['................','................','................','................','..........d.....','.dd.....ddmd....','.dmd..ddmmmmd...','..dmddmmmmkmmd..','..dmmmmmmmmmmmd.','.dmd.ddmmmmmmd..','.dd....ddmmdd...','........dd......','................','................','................','................'],
  bread:['................','................','................','.....dddddd.....','...ddmmmmmmdd...','..dmmwmmwmmmmd..','..dmmmmmmmmmmd..','..dmmmmmmmmmmd..','...dddddddddd...','................','................','................','................','................','................','................']};
 function itemIcon(id){ var it=IT[id], p=PAT[it.ic], cv=document.createElement('canvas'); cv.width=32; cv.height=32; var c=cv.getContext('2d'), m=it.c||(it.ic==='apple'?'#e03a3a':it.ic==='bread'?'#c8903a':'#888');
@@ -497,8 +501,10 @@ function place(r){ var h=held(); if(h&&h.id===131){ if(placeDoor(r)){ PL.swing=1
   setB(x,y,z,id); bump(STAT.placed,id); PL.swing=1; sfx('piazza',id); if(MODE==='sopr'){ h.n--; if(!h.n) INV[SEL]=null; hotbarUI(); } if(id===31) SAPS.push([x,y,z,TIME*DAYLEN+60+Math.random()*90]); return true; }
 var SAPS=[];
 function useAt(sx,sy){ var o=eye(), d=camDir(sx,sy), r=ray(o,d,6), mh=rayMob(o,d,r?r.t:4);
-  if(mh){ if(MT[mh.m.k].vil){ openTrade(mh.m); return; } attack(mh.m); return; }
   var h=held();
+  if(mh&&mh.m.k==='serpente'&&h&&h.id===121){ h.n--; if(!h.n) INV[SEL]=null; MOBS.splice(MOBS.indexOf(mh.m),1); giveItem(137,1); hotbarUI(); sfx('mangia'); msg('Serpente catturato! Ora è nello zaino.',1800); return; }
+  if(mh){ if(MT[mh.m.k].vil){ openTrade(mh.m); return; } attack(mh.m); return; }
+  if(h&&h.id===137&&!mh){ h.n--; if(!h.n) INV[SEL]=null; spawnMob('serpente',PL.x-Math.sin(PL.yaw)*2.5,PL.z-Math.cos(PL.yaw)*2.5); hotbarUI(); msg('Il serpente è libero!',1400); return; }
   if(FISH||(h&&h.id===132)){ fishUse(sx,sy); return; }
   if(r&&B[r.b].door){ toggleDoor(r); return; }
   if(r&&r.b===45){ openChest(r); return; }
