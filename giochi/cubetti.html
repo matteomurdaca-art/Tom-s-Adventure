@@ -502,7 +502,8 @@ function place(r){ var h=held(); if(h&&h.id===131){ if(placeDoor(r)){ PL.swing=1
 var SAPS=[];
 function useAt(sx,sy){ var o=eye(), d=camDir(sx,sy), r=ray(o,d,6), mh=rayMob(o,d,r?r.t:4);
   var h=held();
-  if(mh&&mh.m.k==='serpente'&&h&&h.id===121){ h.n--; if(!h.n) INV[SEL]=null; MOBS.splice(MOBS.indexOf(mh.m),1); giveItem(137,1); hotbarUI(); sfx('mangia'); msg('Serpente catturato! Ora è nello zaino.',1800); return; }
+  var TAMABLE=['mucca','maiale','gallina','pecora','leone','tigre','gorilla','unicorno','serpente'];
+  if(mh&&h&&h.id===121&&!mh.m.tame&&TAMABLE.indexOf(mh.m.k)>=0){ h.n--; if(!h.n) INV[SEL]=null; mh.m.tame=1; hotbarUI(); sfx('mangia'); msg(MT[mh.m.k].n+' ti segue! Ora è il tuo compagno.',2200); return; }
   if(mh){ if(MT[mh.m.k].vil){ openTrade(mh.m); return; } attack(mh.m); return; }
   if(h&&h.id===137&&!mh){ h.n--; if(!h.n) INV[SEL]=null; spawnMob('serpente',PL.x-Math.sin(PL.yaw)*2.5,PL.z-Math.cos(PL.yaw)*2.5); hotbarUI(); msg('Il serpente è libero!',1400); return; }
   if(FISH||(h&&h.id===132)){ fishUse(sx,sy); return; }
@@ -554,7 +555,8 @@ function mobTick(dt){ SPT+=dt; if(SPT>2){ SPT=0; var animals=MOBS.filter(functio
   for(var i=MOBS.length-1;i>=0;i--){ var m=MOBS[i], M=MT[m.k]; m.t+=dt; m.hurt=Math.max(0,m.hurt-dt); m.atk=Math.max(0,m.atk-dt);
     if(M.bad&&!M.wild&&(!isNight()||MODE!=='sopr'||PEACE)&&HM[Math.floor(m.x)+Math.floor(m.z)*WX]<=m.y){ if(Math.random()<dt*.5){ MOBS.splice(i,1); continue; } }
     var dx=PL.x-m.x, dz=PL.z-m.z, dist=Math.sqrt(dx*dx+dz*dz), tvx=0, tvz=0;
-    if(M.bad&&MODE==='sopr'&&dist<(M.range||18)){ m.yaw=Math.atan2(-dx,-dz); if(dist>.85){ tvx=dx/dist*M.sp; tvz=dz/dist*M.sp; } if(dist<1.2&&Math.abs(PL.y-m.y)<1.6&&m.atk<=0){ m.atk=1.1; hurt(M.dmg,'mostro'); PL.vx+=dx/dist*6; PL.vz+=dz/dist*6; PL.vy=4.5; } }
+    if(M.bad&&!m.tame&&MODE==='sopr'&&dist<(M.range||18)){ m.yaw=Math.atan2(-dx,-dz); if(dist>.85){ tvx=dx/dist*M.sp; tvz=dz/dist*M.sp; } if(dist<1.2&&Math.abs(PL.y-m.y)<1.6&&m.atk<=0){ m.atk=1.1; hurt(M.dmg,'mostro'); PL.vx+=dx/dist*6; PL.vz+=dz/dist*6; PL.vy=4.5; } }
+    else if(m.tame&&dist>3){ m.yaw=Math.atan2(-dx,-dz); tvx=dx/dist*M.sp*1.2; tvz=dz/dist*M.sp*1.2; if(dist>30){ m.x=PL.x-Math.sin(PL.yaw)*2; m.z=PL.z-Math.cos(PL.yaw)*2; } }
     else { m.think-=dt; if(m.think<=0){ m.think=2+Math.random()*4; m.walk=Math.random()<.55?1:0; m.yaw=Math.random()*6.28; if(m.home){ var hx=m.home[0]-m.x, hz=m.home[1]-m.z; if(hx*hx+hz*hz>64){ m.yaw=Math.atan2(-hx,-hz); m.walk=1; } } } if(m.walk){ tvx=-Math.sin(m.yaw)*M.sp*.6; tvz=-Math.cos(m.yaw)*M.sp*.6; } }
     if(m.hurt<=0){ m.vx+=(tvx-m.vx)*Math.min(1,8*dt); m.vz+=(tvz-m.vz)*Math.min(1,8*dt); } else { m.vx*=.95; m.vz*=.95; }
     var wet=inWater(m.x,m.y+.3,m.z); m.vy-=(wet?6:24)*dt; if(wet&&m.vy<1) m.vy+=14*dt;
