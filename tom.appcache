@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# v118 79e6276924
+# v119 ad65307b9b
 
 CACHE:
 ./
@@ -28,6 +28,7 @@ giochi/outrun.html
 giochi/pianeti.html
 giochi/pittura.html
 giochi/robot.html
+giochi/sci.html
 giochi/sasso.html
 giochi/seisette.html
 giochi/sixseven.html
@@ -36,6 +37,7 @@ giochi/stelle.html
 giochi/tavolo.html
 giochi/ultima.html
 giochi/vichinghi.html
+giochi/zambara.html
 quiz.js
 manifest.webmanifest
 three.min.js?v=18
