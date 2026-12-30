@@ -2401,7 +2401,7 @@ window.Isola = function (canvas, TYPES, N) {
       return _regenerator().w(function (_context24) {
         while (1) switch (_context24.p = _context24.n) {
           case 0:
-            M = 'GIUNGLA', L = lv(), ls = shuf(_toConsumableArray(M));
+            M = 'JUMANJI', L = lv(), ls = shuf(_toConsumableArray(M));
             doom();
             B.view('idol');
             if (!p.bot) {
@@ -2436,7 +2436,7 @@ window.Isola = function (canvas, TYPES, N) {
           case 6:
             joy();
           case 7:
-            o = show("<h2>".concat(p.bot ? esc(p.n) + ' grida…' : 'Ultima prova: 2 di 2', "</h2><p>").concat(p.bot ? 'Riuscirà a dire la parola magica?' : 'Componi la parola magica: GIUNGLA. Le lettere si rimescolano!', "</p><div class=\"wd\">").concat(_toConsumableArray(M).map(function () {
+            o = show("<h2>".concat(p.bot ? esc(p.n) + ' grida…' : 'Ultima prova: 2 di 2', "</h2><p>").concat(p.bot ? 'Riuscirà a dire la parola magica?' : 'Componi la parola magica: JUMANJI. Le lettere si rimescolano!', "</p><div class=\"wd\">").concat(_toConsumableArray(M).map(function () {
               return "<b></b>";
             }).join(''), "</div><div class=\"tm\"><i></i></div><div class=\"lt\">").concat(ls.map(function (c) {
               return "<button data-c=\"".concat(c, "\">").concat(c, "</button>");
@@ -2461,12 +2461,12 @@ window.Isola = function (canvas, TYPES, N) {
                 wd[k].className = 'f';
                 wd[k].textContent = M[k];
                 k++;
-                if (!p.bot && G.lvl > 0 && k < 7) shuf(bs).forEach(function (x) {
-                  return b.parentNode.appendChild(x);
-                });
                 beat(260 + k * 50, .15, .25, 'triangle');
-                hint();
               } else oops();
+              if (!p.bot && k < 7) shuf(bs).forEach(function (x) {
+                return b.parentNode.appendChild(x);
+              });
+              hint();
             };
             bs.forEach(function (b) {
               return b.addEventListener('click', function () {
@@ -2967,7 +2967,7 @@ window.Isola = function (canvas, TYPES, N) {
     s: 440,
     q: 45,
     m: 4,
-    f: 16,
+    f: 20,
     b: .5
   }, {
     t: 11,
@@ -2976,7 +2976,7 @@ window.Isola = function (canvas, TYPES, N) {
     s: 340,
     q: 30,
     m: 5,
-    f: 10,
+    f: 14,
     b: .62
   }, {
     t: 10,
@@ -2985,7 +2985,7 @@ window.Isola = function (canvas, TYPES, N) {
     s: 285,
     q: 24,
     m: 6,
-    f: 7.5,
+    f: 10,
     b: .72
   }];
   var ISL = [{
