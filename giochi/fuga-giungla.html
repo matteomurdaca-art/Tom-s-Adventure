@@ -66,7 +66,7 @@ button.go:active{-webkit-transform:translateY(4px);transform:translateY(4px);box
 .crd{background:var(--bone);border-radius:26px;box-shadow:0 7px 0 #d3b373}
 #set{position:fixed;top:0;left:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;pointer-events:none}
 #card{max-width:460px;min-height:100%;margin:0 auto;padding:14px 12px 16px;display:flex;flex-direction:column;justify-content:space-between}
-#card h1{font-size:66px;text-align:center;color:#fff;text-shadow:0 4px 0 var(--deep),0 0 14px #0a3b46;margin-bottom:26vh}
+#card h1{font-size:46px;text-align:center;color:#fff;text-shadow:0 3px 0 var(--deep);margin-bottom:12vh}
 #form{pointer-events:auto;padding:16px}#form>*+*{margin-top:10px}
 .seg{display:flex}.seg button{flex:1 1 0;margin-left:6px;padding:6px 4px;font-size:16px;line-height:1.15}.seg button:first-child{margin-left:0}.seg button[aria-pressed=true]{background:var(--deep);color:#fff;font-weight:900}
 .nm{display:flex;align-items:center}.nm svg{width:46px;height:46px;flex:none;margin-right:10px}
@@ -74,8 +74,8 @@ button.go:active{-webkit-transform:translateY(4px);transform:translateY(4px);box
 #names>*+*{margin-top:6px}#names.two{display:flex}#names.two .nm{flex:1 1 0}#names.two .nm+.nm{margin-left:6px;margin-top:0}#names.two svg{width:36px;height:36px;margin-right:6px}
 #isles{display:flex}#isles button{flex:1 1 0;margin-left:6px;padding:6px 0;font:400 21px/1.1 Chango,Impact,sans-serif;min-height:58px;text-align:center}#isles button:first-child{margin-left:0}#isles button[aria-pressed=true]{background:var(--deep);color:#fff}#isles button:disabled{opacity:.4}#isles span{display:flex;justify-content:center;height:15px;margin-top:1px}#isles svg{width:15px;height:15px}#isles .z{opacity:.22;-webkit-filter:grayscale(1);filter:grayscale(1)}
 .nm button{padding:3px;width:54px;height:54px;flex:none;background:#fff;border:2px solid #d3b373;margin-right:10px}.nm button svg{width:100%;height:100%;margin:0}
-@media(max-width:470px){#card h1{font-size:14vw}}
-@media(min-width:900px){#card{margin:0 0 0 auto;padding:24px;width:460px;justify-content:center}#card h1{margin-bottom:24px}}
+@media(max-width:470px){#card h1{font-size:11vw}}
+@media(min-width:900px){#card{margin:0 0 0 auto;padding:24px;width:460px;justify-content:center}#card h1{margin-bottom:14px;font-size:40px}}
 </style>
 <main id="set"><div id="card"><h1>Fuga dalla Giungla</h1>
 <div id="form" class="crd"><p id="story"></p>
@@ -185,14 +185,14 @@ window.Isola = function (canvas, TYPES, N) {
   try {
     R = new T.WebGLRenderer({
       canvas: canvas,
-      antialias: (window.devicePixelRatio || 1) < 2
+      antialias: true
     });
   } catch (_unused) {
     return null;
   }
   var calm = matchMedia('(prefers-reduced-motion:reduce)').matches,
     small = Math.min(innerWidth, innerHeight) < 600;
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+  R.setPixelRatio(1);
   R.outputEncoding = T.sRGBEncoding;
   R.shadowMap.enabled = false;
   var C = function C(h) {
@@ -201,6 +201,11 @@ window.Isola = function (canvas, TYPES, N) {
     V = function V(x, y, z) {
       return new T.Vector3(x, y, z);
     };
+  var MS = function MS(p) {
+    delete p.roughness;
+    delete p.metalness;
+    return new T.MeshLambertMaterial(p);
+  };
   var scene = new T.Scene();
   scene.background = C('#a8e8f0');
   scene.fog = new T.Fog(C('#a8e8f0'), 75, 170);
@@ -281,7 +286,7 @@ window.Isola = function (canvas, TYPES, N) {
       }
     }]);
   }();
-  var paint = new T.MeshStandardMaterial({
+  var paint = MS({
     vertexColors: true,
     roughness: .75,
     side: T.DoubleSide
@@ -333,7 +338,7 @@ window.Isola = function (canvas, TYPES, N) {
     g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
     g.setIndex(ix);
     g.computeVertexNormals();
-    ground = mesh(g, new T.MeshStandardMaterial({
+    ground = mesh(g, MS({
       vertexColors: true,
       roughness: .95,
       side: T.DoubleSide
@@ -475,11 +480,11 @@ window.Isola = function (canvas, TYPES, N) {
       bg = _LOOK$_k[0],
       rim = _LOOK$_k[1],
       d = _LOOK$_k[2],
-      s = new T.MeshStandardMaterial({
+      s = MS({
         color: C(rim),
         roughness: .8
       });
-    mats[_k] = [s, new T.MeshStandardMaterial({
+    mats[_k] = [s, MS({
       map: capTex(bg, rim, d),
       roughness: .55
     }), s];
@@ -531,7 +536,7 @@ window.Isola = function (canvas, TYPES, N) {
     b.setAttribute('position', new T.Float32BufferAttribute(p, 3));
     b.setIndex(ix);
     b.computeVertexNormals();
-    g.add(mesh(b, new T.MeshStandardMaterial({
+    g.add(mesh(b, MS({
       color: C('#d9a45c'),
       roughness: 1,
       side: T.DoubleSide
@@ -739,7 +744,7 @@ window.Isola = function (canvas, TYPES, N) {
     var g = new T.Group(),
       m = mesh(f().geo());
     g.add(m);
-    var r = new T.Mesh(new T.TorusGeometry(.62, .07, 8, 30), new T.MeshStandardMaterial({
+    var r = new T.Mesh(new T.TorusGeometry(.62, .07, 8, 30), MS({
       color: C(RING[i])
     }));
     r.rotation.x = Math.PI / 2;
@@ -751,7 +756,7 @@ window.Isola = function (canvas, TYPES, N) {
     scene.add(g);
     return g;
   });
-  var arrow = mesh(new Bag().add(cone, '#ffb52e', M4(0, 0, 0, Math.PI, 0, 0, .32, .55, .32)).geo(), new T.MeshStandardMaterial({
+  var arrow = mesh(new Bag().add(cone, '#ffb52e', M4(0, 0, 0, Math.PI, 0, 0, .32, .55, .32)).geo(), MS({
     vertexColors: true,
     emissive: C('#a05a00'),
     emissiveIntensity: .5
@@ -790,7 +795,7 @@ window.Isola = function (canvas, TYPES, N) {
       4: V(0, 0, -1)
     };
   var die = new T.Mesh(dieG, order.map(function (n) {
-    return new T.MeshStandardMaterial({
+    return MS({
       roughness: .35,
       map: capTex('#fff6e0', '#fff6e0', function (x) {
         x.fillStyle = n === 1 ? '#ff3f86' : '#5a2410';
@@ -934,7 +939,7 @@ window.Isola = function (canvas, TYPES, N) {
   var DK = [C('#5b6aa8'), C('#141a45'), C('#0c1c4a'), C('#1c4a7a'), C('#9fb4ff')],
     kc = new T.Color(),
     cf = [scene.background, scene.fog.color];
-  var dark = new T.MeshStandardMaterial({
+  var dark = MS({
     vertexColors: true,
     color: C('#4a3a78'),
     emissive: C('#4a1a8a'),
@@ -1078,6 +1083,7 @@ window.Isola = function (canvas, TYPES, N) {
   function frame(now) {
     var _players$turn3;
     requestAnimationFrame(frame);
+    if (now - last < 30) return;
     var dt = Math.min(.05, (now - last) / 1000),
       t = now / 1000,
       k = 1 - Math.exp(-dt * 3.2);
