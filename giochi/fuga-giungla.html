@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" manifest="../tom.appcache"><head><meta charset="utf-8"><title>Zambara, il tamburo della giungla</title>
+<html lang="it" manifest="../tom.appcache"><head><meta charset="utf-8"><title>Fuga dalla Giungla</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -77,7 +77,7 @@ button.go:active{-webkit-transform:translateY(4px);transform:translateY(4px);box
 @media(max-width:470px){#card h1{font-size:14vw}}
 @media(min-width:900px){#card{margin:0 0 0 auto;padding:24px;width:460px;justify-content:center}#card h1{margin-bottom:24px}}
 </style>
-<main id="set"><div id="card"><h1>Zambara</h1>
+<main id="set"><div id="card"><h1>Fuga dalla Giungla</h1>
 <div id="form" class="crd"><p id="story"></p>
 <button class="go w" id="resume" hidden>Riprendi la partita</button>
 <div class="seg" id="mode"><button data-v="1">Spedizione</button><button data-v="2">Sfida tra amici</button></div>
@@ -2401,7 +2401,7 @@ window.Isola = function (canvas, TYPES, N) {
       return _regenerator().w(function (_context24) {
         while (1) switch (_context24.p = _context24.n) {
           case 0:
-            M = 'ZAMBARA', L = lv(), ls = shuf(_toConsumableArray(M));
+            M = 'GIUNGLA', L = lv(), ls = shuf(_toConsumableArray(M));
             doom();
             B.view('idol');
             if (!p.bot) {
@@ -2436,7 +2436,7 @@ window.Isola = function (canvas, TYPES, N) {
           case 6:
             joy();
           case 7:
-            o = show("<h2>".concat(p.bot ? esc(p.n) + ' grida…' : 'Ultima prova: 2 di 2', "</h2><p>").concat(p.bot ? 'Riuscirà a dire la parola magica?' : 'Componi la parola magica: ZAMBARA. Le lettere si rimescolano!', "</p><div class=\"wd\">").concat(_toConsumableArray(M).map(function () {
+            o = show("<h2>".concat(p.bot ? esc(p.n) + ' grida…' : 'Ultima prova: 2 di 2', "</h2><p>").concat(p.bot ? 'Riuscirà a dire la parola magica?' : 'Componi la parola magica: GIUNGLA. Le lettere si rimescolano!', "</p><div class=\"wd\">").concat(_toConsumableArray(M).map(function () {
               return "<b></b>";
             }).join(''), "</div><div class=\"tm\"><i></i></div><div class=\"lt\">").concat(ls.map(function (c) {
               return "<button data-c=\"".concat(c, "\">").concat(c, "</button>");
@@ -2674,7 +2674,7 @@ window.Isola = function (canvas, TYPES, N) {
               setTimeout(joy, 700);
               B.party();
             } else oops();
-            next = solo && won && G.isle < 4, t = !w ? 'La giungla ha inghiottito il sentiero' : solo && won && G.isle === 4 ? "Hai battuto l'Ombra! L'idolo è tuo!" : "Zambara! Vince ".concat(w.n, "!");
+            next = solo && won && G.isle < 4, t = !w ? 'La giungla ha inghiottito il sentiero' : solo && won && G.isle === 4 ? "Hai battuto l'Ombra! L'idolo è tuo!" : "Fuga riuscita! Vince ".concat(w.n, "!");
             o = show("<h2>".concat(esc(t), "</h2>").concat(solo && won ? "<div class=\"stz\">".concat([1, 2, 3].map(function (i) {
               return "<span class=\"".concat(i <= s ? '' : 'z', "\">").concat(use('t4'), "</span>");
             }).join(''), "</div><p style=\"font-size:15px\">Vittoria, giungla sotto met\xE0, almeno 3 prove superate (tu: ").concat(me.ok, ").</p>") : "<p>".concat(!w ? 'Avete perso tutti. Un machete al momento giusto avrebbe aiutato…' : won ? 'Che scalata!' : "".concat(esc(w.n), ": \xAB").concat(esc(ISL[G.isle].v[0]), "\xBB"), "</p>")).concat(next ? "<button class=\"go\" data-v=\"2\">Avanti: ".concat(esc(ISL[G.isle + 1].n), "</button>") : '', "<button class=\"").concat(next ? '' : 'go', "\" data-v=\"1\">").concat(won ? 'Rigioca' : 'Rivincita!', "</button><button data-v=\"0\">Torna al menu</button>"));

@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# v120 1c6ea09526
+# v121 8a1f9f4ae1
 
 CACHE:
 ./
@@ -37,7 +37,7 @@ giochi/stelle.html
 giochi/tavolo.html
 giochi/ultima.html
 giochi/vichinghi.html
-giochi/zambara.html
+giochi/fuga-giungla.html
 quiz.js
 manifest.webmanifest
 three.min.js?v=18
